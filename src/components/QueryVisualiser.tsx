@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Maximize2, Minus, Pause, Play, Plus, RotateCcw } from 'lucide-react';
 import { planQueryVisualisation, type LogicalStage } from '../visualiser/logicalOrder';
+import { mysqlEngine } from '../engine/mysqlWasmEngine';
 import type { DatabaseSchema, QueryResult } from '../engine/types';
 
 interface QueryVisualiserProps {
@@ -50,7 +51,12 @@ export function QueryVisualiser({ sql, schema, result }: QueryVisualiserProps) {
   const [step, setStep] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [zoom, setZoom] = useState(1);
+  const [pan, setPan] = useState({ x: 0, y: 0 });
+  const [dragging, setDragging] = useState(false);
+  const dragStartRef = useRef<{ x: number; y: number; ox: number; oy: number } | null>(null);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const [sourceRows, setSourceRows] = useState<Record<string, unknown>[]>([]);
+  const [sourceCols, setSourceCols] = useState<string[]>([]);
 
   const stageCount = plan.stages.length;
   const safeStep = stageCount > 0 ? Math.min(step, stageCount - 1) : 0;
@@ -72,6 +78,32 @@ export function QueryVisualiser({ sql, schema, result }: QueryVisualiserProps) {
     setHoveredId(null);
   }, [sql]);
 
+  // Fetch up to 30 actual source rows from mysql-wasm for 3-way row tracking.
+  useEffect(() => {
+    if (!sourceTableName || !sourceTableInfo) {
+      setSourceRows([]);
+      setSourceCols([]);
+      return;
+    }
+    let cancelled = false;
+    mysqlEngine
+      .run(`SELECT * FROM \`${sourceTableInfo.name}\` LIMIT 30;`)
+      .then((res) => {
+        if (cancelled || !res[0]) return;
+        setSourceRows(res[0].rows);
+        setSourceCols(res[0].columns.slice(0, 4).map((c) => c.name));
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setSourceRows([]);
+          setSourceCols([]);
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [sourceTableName, sourceTableInfo]);
+
   useEffect(() => {
     if (!playing || stageCount <= 1) return;
     const id = window.setInterval(() => {
@@ -85,6 +117,25 @@ export function QueryVisualiser({ sql, schema, result }: QueryVisualiserProps) {
     }, 1100);
     return () => window.clearInterval(id);
   }, [playing, stageCount]);
+
+  const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if ((e.target as HTMLElement).closest('button')) return;
+    setDragging(true);
+    dragStartRef.current = { x: e.clientX, y: e.clientY, ox: pan.x, oy: pan.y };
+  };
+
+  const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!dragging || !dragStartRef.current) return;
+    setPan({
+      x: dragStartRef.current.ox + (e.clientX - dragStartRef.current.x),
+      y: dragStartRef.current.oy + (e.clientY - dragStartRef.current.y),
+    });
+  };
+
+  const onPointerUp = () => {
+    setDragging(false);
+    dragStartRef.current = null;
+  };
 
   if (!plan.supported) {
     return (
@@ -154,9 +205,12 @@ export function QueryVisualiser({ sql, schema, result }: QueryVisualiserProps) {
           <button
             type="button"
             className="viz-tool-btn"
-            aria-label="Reset zoom"
+            aria-label="Reset view"
             title="Fit view"
-            onClick={() => setZoom(1)}
+            onClick={() => {
+              setZoom(1);
+              setPan({ x: 0, y: 0 });
+            }}
           >
             <Maximize2 size={13} />
           </button>
@@ -183,127 +237,156 @@ export function QueryVisualiser({ sql, schema, result }: QueryVisualiserProps) {
       )}
 
       <div
-        className="viz-flow-3 viz-zoom-wrap"
-        style={{ transform: `scale(${zoom})`, transformOrigin: 'top center' }}
+        className={`viz-pan-area ${dragging ? 'is-grabbing' : ''}`}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerLeave={onPointerUp}
+        title="Drag to pan canvas"
       >
-        <div className="flow-box">
-          <div className="flow-box-label">DATABASE</div>
-          <div className="flow-table-card">
-            <div className="flow-table-head">
-              <span className="mono">{sourceTableName ?? 'table'}</span>
-              <span className="flow-count-pill">
-                {sourceTableInfo ? `${sourceTableInfo.rowCount} rows` : '—'}
-              </span>
-            </div>
-            <div className="flow-table-body">
-              {sourceTableInfo ? (
-                sourceTableInfo.columns.slice(0, 6).map((col) => (
-                  <div key={col.name} className="flow-meta-row">
-                    <span className="mono">{col.name}</span>
-                    <span className="mono flow-muted">{col.type}</span>
+        <div
+          className="viz-flow-3 viz-zoom-wrap"
+          style={{
+            transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`,
+            transformOrigin: 'top center',
+          }}
+        >
+          {/* Column 1: DATABASE (actual source rows, 3-way linked hover) */}
+          <div className="flow-box">
+            <div className="flow-box-label">DATABASE</div>
+            <div className="flow-table-card">
+              <div className="flow-table-head">
+                <span className="mono">{sourceTableName ?? 'table'}</span>
+                <span className="flow-count-pill">
+                  {sourceTableInfo ? `${sourceTableInfo.rowCount} rows` : '—'}
+                </span>
+              </div>
+              <div className="flow-table-body">
+                {sourceRows.length > 0 ? (
+                  <div className={`linked-rows ${hoveredId ? 'has-hover' : ''}`}>
+                    {sourceRows.slice(0, 12).map((row, idx) => {
+                      const rowId = getRowId(row, pkCols, idx);
+                      const isHot = hoveredId === rowId;
+                      return (
+                        <div
+                          key={rowId}
+                          className={`linked-row ${isHot ? 'is-hot' : ''}`}
+                          onMouseEnter={() => setHoveredId(rowId)}
+                          onMouseLeave={() => setHoveredId(null)}
+                        >
+                          {sourceCols.map((col) => (
+                            <span key={col} className="linked-cell mono">
+                              {formatShort(row[col])}
+                            </span>
+                          ))}
+                        </div>
+                      );
+                    })}
                   </div>
-                ))
-              ) : (
-                <div className="flow-empty">Run a query to inspect table schema.</div>
-              )}
+                ) : (
+                  <div className="flow-empty">Source rows appear once MySQL loads.</div>
+                )}
+              </div>
             </div>
           </div>
-        </div>
 
-        <div className="flow-box">
-          <div className="flow-box-label">QUERY RESULT</div>
-          <div className="flow-table-card">
-            <div className="flow-table-head">
-              <span className="mono">result</span>
-              <span className="flow-count-pill">
-                {result ? `${result.rows.length} rows` : 'no query yet'}
-              </span>
+          {/* Column 2: QUERY RESULT (3-way linked hover) */}
+          <div className="flow-box">
+            <div className="flow-box-label">QUERY RESULT</div>
+            <div className="flow-table-card">
+              <div className="flow-table-head">
+                <span className="mono">result</span>
+                <span className="flow-count-pill">
+                  {result ? `${result.rows.length} rows` : 'no query yet'}
+                </span>
+              </div>
+              <div className="flow-table-body">
+                {result && displayRows.length > 0 ? (
+                  <div className={`linked-rows ${hoveredId ? 'has-hover' : ''}`}>
+                    {displayRows.map((row, idx) => {
+                      const rowId = getRowId(row, pkCols, idx);
+                      const isHot = hoveredId === rowId;
+                      return (
+                        <div
+                          key={rowId}
+                          className={`linked-row ${isHot ? 'is-hot' : ''}`}
+                          style={{ animationDelay: `${idx * 30}ms` }}
+                          onMouseEnter={() => setHoveredId(rowId)}
+                          onMouseLeave={() => setHoveredId(null)}
+                        >
+                          {displayCols.map((col) => (
+                            <span key={col.name} className="linked-cell mono">
+                              {formatShort(row[col.name])}
+                            </span>
+                          ))}
+                        </div>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <div className="flow-empty">Run a query to fill the result.</div>
+                )}
+              </div>
             </div>
-            <div className="flow-table-body">
+          </div>
+
+          {/* Column 3: APP preview (3-way linked hover + skeleton loader) */}
+          <div className="flow-box">
+            <div className="flow-box-label">
+              APP{' '}
+              {result ? (
+                <span className="flow-status-ok">
+                  {result.rows.length} rows → {displayRows.length} cards
+                </span>
+              ) : (
+                <span className="flow-status-wait">nothing loaded yet</span>
+              )}
+            </div>
+            <div className="flow-app-frame">
+              <div className="flow-app-chrome mono">app.rowsinmotion.local</div>
               {result && displayRows.length > 0 ? (
-                <div className={`linked-rows ${hoveredId ? 'has-hover' : ''}`}>
+                <div className={`flow-tiles ${hoveredId ? 'has-hover' : ''}`}>
                   {displayRows.map((row, idx) => {
                     const rowId = getRowId(row, pkCols, idx);
                     const isHot = hoveredId === rowId;
+                    const titleKey = displayCols[1]?.name ?? displayCols[0]?.name;
+                    const subKey = displayCols[2]?.name;
+                    const valKey = displayCols[displayCols.length - 1]?.name;
                     return (
                       <div
                         key={rowId}
-                        className={`linked-row ${isHot ? 'is-hot' : ''}`}
-                        style={{ animationDelay: `${idx * 30}ms` }}
+                        className={`flow-tile ${isHot ? 'is-hot' : ''}`}
+                        style={{ animationDelay: `${idx * 35}ms` }}
                         onMouseEnter={() => setHoveredId(rowId)}
                         onMouseLeave={() => setHoveredId(null)}
                       >
-                        {displayCols.map((col) => (
-                          <span key={col.name} className="linked-cell mono">
-                            {formatShort(row[col.name])}
-                          </span>
-                        ))}
+                        <div className="flow-tile-title">
+                          {titleKey ? formatShort(row[titleKey]) : `Row ${idx + 1}`}
+                        </div>
+                        <div className="flow-tile-meta">
+                          <span>{subKey ? formatShort(row[subKey]) : ''}</span>
+                          {valKey && valKey !== titleKey && (
+                            <strong className="mono">{formatShort(row[valKey])}</strong>
+                          )}
+                        </div>
                       </div>
                     );
                   })}
                 </div>
               ) : (
-                <div className="flow-empty">Run a query to fill the result.</div>
+                <div className="flow-skeletons" aria-label="Waiting for query results">
+                  {[0, 1, 2, 3].map((i) => (
+                    <div key={i} className="flow-skeleton-card">
+                      <span className="skel-dot" />
+                      <span className="skel-lines">
+                        <span className="skel-line skel-short" />
+                        <span className="skel-line" />
+                      </span>
+                    </div>
+                  ))}
+                </div>
               )}
             </div>
-          </div>
-        </div>
-
-        <div className="flow-box">
-          <div className="flow-box-label">
-            APP{' '}
-            {result ? (
-              <span className="flow-status-ok">
-                {result.rows.length} rows → {displayRows.length} cards
-              </span>
-            ) : (
-              <span className="flow-status-wait">nothing loaded yet</span>
-            )}
-          </div>
-          <div className="flow-app-frame">
-            <div className="flow-app-chrome mono">app.rowsinmotion.local</div>
-            {result && displayRows.length > 0 ? (
-              <div className={`flow-tiles ${hoveredId ? 'has-hover' : ''}`}>
-                {displayRows.map((row, idx) => {
-                  const rowId = getRowId(row, pkCols, idx);
-                  const isHot = hoveredId === rowId;
-                  const titleKey = displayCols[1]?.name ?? displayCols[0]?.name;
-                  const subKey = displayCols[2]?.name;
-                  const valKey = displayCols[displayCols.length - 1]?.name;
-                  return (
-                    <div
-                      key={rowId}
-                      className={`flow-tile ${isHot ? 'is-hot' : ''}`}
-                      style={{ animationDelay: `${idx * 35}ms` }}
-                      onMouseEnter={() => setHoveredId(rowId)}
-                      onMouseLeave={() => setHoveredId(null)}
-                    >
-                      <div className="flow-tile-title">
-                        {titleKey ? formatShort(row[titleKey]) : `Row ${idx + 1}`}
-                      </div>
-                      <div className="flow-tile-meta">
-                        <span>{subKey ? formatShort(row[subKey]) : ''}</span>
-                        {valKey && valKey !== titleKey && (
-                          <strong className="mono">{formatShort(row[valKey])}</strong>
-                        )}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            ) : (
-              <div className="flow-skeletons" aria-label="Waiting for query results">
-                {[0, 1, 2, 3].map((i) => (
-                  <div key={i} className="flow-skeleton-card">
-                    <span className="skel-dot" />
-                    <span className="skel-lines">
-                      <span className="skel-line skel-short" />
-                      <span className="skel-line" />
-                    </span>
-                  </div>
-                ))}
-              </div>
-            )}
           </div>
         </div>
       </div>

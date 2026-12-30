@@ -277,6 +277,7 @@ export default function App() {
                             {activeLesson && (
                               <LessonViewer
                                 lesson={activeLesson}
+                                currentSql={sql}
                                 completedIds={completedIds}
                                 onLoadSql={(nextSql) => setSql(nextSql)}
                                 onToggleComplete={toggleComplete}

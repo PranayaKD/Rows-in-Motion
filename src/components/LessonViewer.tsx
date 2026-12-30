@@ -1,9 +1,12 @@
 import { useState } from 'react';
 import { CheckCircle2, Eye, Play } from 'lucide-react';
-import type { LessonContent } from '../lessons/types';
+import type { LessonContent, LessonExercise } from '../lessons/types';
+import { compareResultSets } from '../lessons/checkResult';
+import { mysqlEngine } from '../engine/mysqlWasmEngine';
 
 interface LessonViewerProps {
   lesson: LessonContent;
+  currentSql: string;
   completedIds: string[];
   onLoadSql: (sql: string) => void;
   onToggleComplete: (exerciseId: string) => void;
@@ -11,11 +14,46 @@ interface LessonViewerProps {
 
 export function LessonViewer({
   lesson,
+  currentSql,
   completedIds,
   onLoadSql,
   onToggleComplete,
 }: LessonViewerProps) {
   const [openHints, setOpenHints] = useState<Record<string, boolean>>({});
+  const [feedback, setFeedback] = useState<Record<string, { ok: boolean; text: string }>>({});
+
+  const checkExercise = async (ex: LessonExercise) => {
+    try {
+      const [actualRes, expectedRes] = await Promise.all([
+        mysqlEngine.run(currentSql),
+        mysqlEngine.run(ex.solutionSql),
+      ]);
+      const actual = actualRes[actualRes.length - 1];
+      const expected = expectedRes[expectedRes.length - 1];
+      if (!actual || !expected) {
+        setFeedback((f) => ({
+          ...f,
+          [ex.id]: { ok: false, text: 'Run a SELECT query in the editor first.' },
+        }));
+        return;
+      }
+      const outcome = compareResultSets(actual, expected, ex.orderMatters);
+      if (outcome.pass) {
+        setFeedback((f) => ({ ...f, [ex.id]: { ok: true, text: 'Correct! Result set matches.' } }));
+        if (!completedIds.includes(ex.id)) onToggleComplete(ex.id);
+      } else {
+        setFeedback((f) => ({
+          ...f,
+          [ex.id]: { ok: false, text: outcome.reason ?? 'Result does not match yet.' },
+        }));
+      }
+    } catch (err) {
+      setFeedback((f) => ({
+        ...f,
+        [ex.id]: { ok: false, text: err instanceof Error ? err.message : 'Query error.' },
+      }));
+    }
+  };
 
   return (
     <div className="lesson-doc">
@@ -57,11 +95,12 @@ export function LessonViewer({
       </div>
 
       <div className="lesson-section">
-        <h3>Exercises ({completedIds.length}/3)</h3>
+        <h3>Exercises ({completedIds.filter((id) => lesson.exercises.some((e) => e.id === id)).length}/3)</h3>
         <div className="exercise-list">
           {lesson.exercises.map((ex) => {
             const done = completedIds.includes(ex.id);
             const showHint = !!openHints[ex.id];
+            const fb = feedback[ex.id];
             return (
               <div key={ex.id} className={`exercise-card ${done ? 'done' : ''}`}>
                 <div className="exercise-head">
@@ -79,6 +118,13 @@ export function LessonViewer({
                 <div className="exercise-actions">
                   <button
                     type="button"
+                    className="btn-primary"
+                    onClick={() => checkExercise(ex)}
+                  >
+                    Check answer
+                  </button>
+                  <button
+                    type="button"
                     className="icon-btn"
                     onClick={() => setOpenHints((h) => ({ ...h, [ex.id]: !showHint }))}
                   >
@@ -93,6 +139,9 @@ export function LessonViewer({
                     Load solution
                   </button>
                 </div>
+                {fb && (
+                  <p className={fb.ok ? 'exercise-pass' : 'exercise-fail'}>{fb.text}</p>
+                )}
                 {showHint && <p className="exercise-hint">{ex.hint}</p>}
               </div>
             );
