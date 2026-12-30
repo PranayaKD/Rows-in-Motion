@@ -6,6 +6,8 @@ import { SchemaBrowser } from './components/SchemaBrowser';
 import { QueryHistory } from './components/QueryHistory';
 import { QueryVisualiser } from './components/QueryVisualiser';
 import { SQL_SYLLABUS } from './lessons/syllabus';
+import { MODULE_LESSONS } from './lessons/moduleLessons';
+import { LessonViewer } from './components/LessonViewer';
 import { APP_CONFIG } from './config/appConfig';
 import { useQueryStore } from './store/useQueryStore';
 import { explainMySQLError } from './engine/mysqlErrors';
@@ -21,6 +23,28 @@ export default function App() {
   const [mobileTab, setMobileTab] = useState<MobileTab>('visual');
   const [railTab, setRailTab] = useState<RailTab>('chapters');
   const [railOpen, setRailOpen] = useState(true);
+  const [completedIds, setCompletedIds] = useState<string[]>(() => {
+    try {
+      const raw = localStorage.getItem('rows-in-motion:progress:v1');
+      return raw ? (JSON.parse(raw) as string[]) : [];
+    } catch {
+      return [];
+    }
+  });
+  const toggleComplete = (exerciseId: string) => {
+    setCompletedIds((prev) => {
+      const next = prev.includes(exerciseId)
+        ? prev.filter((id) => id !== exerciseId)
+        : [...prev, exerciseId];
+      try {
+        localStorage.setItem('rows-in-motion:progress:v1', JSON.stringify(next));
+      } catch {
+        // Ignore quota errors.
+      }
+      return next;
+    });
+  };
+  const activeLesson = MODULE_LESSONS[activeModuleId] ?? null;
   const activeModuleTitle =
     SQL_SYLLABUS.flatMap((l) => l.modules).find((m) => m.id === activeModuleId)?.title ??
     'Introduction to Databases and SQL';
@@ -219,14 +243,24 @@ export default function App() {
                           <span>{mod.title}</span>
                         </button>
                         {isActive && (
-                          <ul className="syllabus-sections">
-                            {mod.sections.map((sec) => (
-                              <li key={sec.id} className="syllabus-section-item">
-                                <span className="mono syllabus-sec-id">{sec.id}</span>
-                                <span>{sec.title}</span>
-                              </li>
-                            ))}
-                          </ul>
+                          <>
+                            <ul className="syllabus-sections">
+                              {mod.sections.map((sec) => (
+                                <li key={sec.id} className="syllabus-section-item">
+                                  <span className="mono syllabus-sec-id">{sec.id}</span>
+                                  <span>{sec.title}</span>
+                                </li>
+                              ))}
+                            </ul>
+                            {activeLesson && (
+                              <LessonViewer
+                                lesson={activeLesson}
+                                completedIds={completedIds}
+                                onLoadSql={(nextSql) => setSql(nextSql)}
+                                onToggleComplete={toggleComplete}
+                              />
+                            )}
+                          </>
                         )}
                       </div>
                     );
