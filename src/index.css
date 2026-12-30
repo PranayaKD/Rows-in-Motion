@@ -1063,3 +1063,86 @@ pre,
   color: var(--action);
   flex-shrink: 0;
 }
+
+/* Side-by-side Source -> Stage -> Result flow */
+.viz-flow {
+  display: grid;
+  grid-template-columns: minmax(140px, 1fr) auto minmax(220px, 2fr) auto minmax(140px, 1fr);
+  align-items: stretch;
+  gap: 10px;
+}
+
+.viz-arrow {
+  align-self: center;
+  color: var(--ink-muted);
+}
+
+.viz-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--bg);
+  min-width: 0;
+}
+
+.viz-card-active {
+  border-color: var(--action);
+  background: var(--action-soft);
+}
+
+.viz-card-result {
+  border-color: var(--kept);
+  background: var(--kept-soft);
+}
+
+.viz-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--ink-muted);
+}
+
+.viz-card-active .viz-card-head {
+  color: var(--action);
+}
+
+.viz-card-result .viz-card-head {
+  color: var(--kept);
+}
+
+.viz-card-body {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.viz-card-snippet {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.viz-card-foot {
+  font-size: 11px;
+  color: var(--ink-muted);
+}
+
+@media (max-width: 768px) {
+  .viz-flow {
+    grid-template-columns: 1fr;
+  }
+
+  .viz-arrow {
+    display: none;
+  }
+}

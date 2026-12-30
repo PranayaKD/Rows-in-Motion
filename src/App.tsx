@@ -247,7 +247,11 @@ export default function App() {
             className={`visual-pane ${mobileTab === 'visual' ? 'mobile-active' : ''}`}
             aria-label="Query visualiser and results"
           >
-            <QueryVisualiser sql={sql} />
+            <QueryVisualiser
+              sql={sql}
+              schema={schema}
+              result={results[activeResultIndex] ?? null}
+            />
 
             <div className="result-panel">
               <ResultGrid
