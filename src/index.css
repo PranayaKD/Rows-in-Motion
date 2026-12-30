@@ -1639,3 +1639,14 @@ button.syllabus-section-item.active {
 [data-theme='light'] .viz-pill.active {
   color: #11110f;
 }
+
+.lesson-section-pill {
+  align-self: flex-start;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 99px;
+  color: var(--action);
+  background: var(--action-soft);
+  border: 1px solid var(--action);
+}

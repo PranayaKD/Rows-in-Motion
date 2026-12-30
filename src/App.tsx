@@ -277,6 +277,14 @@ export default function App() {
                             {activeLesson && (
                               <LessonViewer
                                 lesson={activeLesson}
+                                activeSectionTitle={
+                                  activeSectionId
+                                    ? (() => {
+                                        const sec = mod.sections.find((s) => s.id === activeSectionId);
+                                        return sec ? `${sec.id} ${sec.title}` : null;
+                                      })()
+                                    : null
+                                }
                                 currentSql={sql}
                                 completedIds={completedIds}
                                 onLoadSql={(nextSql) => setSql(nextSql)}

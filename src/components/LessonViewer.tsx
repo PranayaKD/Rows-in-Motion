@@ -6,6 +6,7 @@ import { mysqlEngine } from '../engine/mysqlWasmEngine';
 
 interface LessonViewerProps {
   lesson: LessonContent;
+  activeSectionTitle?: string | null;
   currentSql: string;
   completedIds: string[];
   onLoadSql: (sql: string) => void;
@@ -14,6 +15,7 @@ interface LessonViewerProps {
 
 export function LessonViewer({
   lesson,
+  activeSectionTitle,
   currentSql,
   completedIds,
   onLoadSql,
@@ -57,7 +59,10 @@ export function LessonViewer({
 
   return (
     <div className="lesson-doc">
-      <h2 className="lesson-title">{lesson.title}</h2>
+      {activeSectionTitle && (
+        <div className="lesson-section-pill mono">Focus: {activeSectionTitle}</div>
+      )}
+      <h2 className="lesson-title">{activeSectionTitle ?? lesson.title}</h2>
       <p className="lesson-summary">{lesson.summary}</p>
 
       <div className="lesson-section">
