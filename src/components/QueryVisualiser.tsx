@@ -8,6 +8,7 @@ interface QueryVisualiserProps {
   sql: string;
   schema: DatabaseSchema | null;
   result: QueryResult | null;
+  runSeq?: number;
 }
 
 const STAGE_HELP: Record<LogicalStage, string> = {
@@ -46,7 +47,7 @@ function formatShort(val: unknown): string {
   return String(val);
 }
 
-export function QueryVisualiser({ sql, schema, result }: QueryVisualiserProps) {
+export function QueryVisualiser({ sql, schema, result, runSeq = 0 }: QueryVisualiserProps) {
   const plan = planQueryVisualisation(sql);
   const [step, setStep] = useState(0);
   const [playing, setPlaying] = useState(false);
@@ -71,6 +72,16 @@ export function QueryVisualiser({ sql, schema, result }: QueryVisualiserProps) {
 
   const displayRows = (result?.rows ?? []).slice(0, 12);
   const displayCols = (result?.columns ?? []).slice(0, 4);
+
+  useEffect(() => {
+    setStep(0);
+    setHoveredId(null);
+    if (runSeq > 0 && stageCount > 1) {
+      setPlaying(true);
+    } else {
+      setPlaying(false);
+    }
+  }, [runSeq, stageCount]);
 
   useEffect(() => {
     setStep(0);
@@ -135,6 +146,14 @@ export function QueryVisualiser({ sql, schema, result }: QueryVisualiserProps) {
   const onPointerUp = () => {
     setDragging(false);
     dragStartRef.current = null;
+  };
+
+  const onWheelZoom = (e: React.WheelEvent<HTMLDivElement>) => {
+    if (e.ctrlKey || e.metaKey || Math.abs(e.deltaY) > 0) {
+      e.preventDefault();
+      const delta = e.deltaY < 0 ? 0.08 : -0.08;
+      setZoom((z) => Math.min(1.6, Math.max(0.6, Number((z + delta).toFixed(2)))));
+    }
   };
 
   if (!plan.supported) {
@@ -242,7 +261,8 @@ export function QueryVisualiser({ sql, schema, result }: QueryVisualiserProps) {
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
         onPointerLeave={onPointerUp}
-        title="Drag to pan canvas"
+        onWheel={onWheelZoom}
+        title="Drag to pan · scroll or pinch to zoom"
       >
         <div
           className="viz-flow-3 viz-zoom-wrap"

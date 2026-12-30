@@ -25,6 +25,7 @@ export default function App() {
   const [theme, setTheme] = useState<'light' | 'dark'>('dark');
   const [activeModuleId, setActiveModuleId] = useState<string>('m1');
   const [activeSectionId, setActiveSectionId] = useState<string | null>(null);
+  const [runSeq, setRunSeq] = useState(0);
   const [mobileTab, setMobileTab] = useState<MobileTab>('visual');
   const [railTab, setRailTab] = useState<RailTab>('chapters');
   const [railOpen, setRailOpen] = useState(true);
@@ -106,6 +107,7 @@ export default function App() {
     try {
       const res = await mysqlEngine.run(queryText);
       setResults(res);
+      setRunSeq((n) => n + 1);
       setStatus('ready', 'MySQL 9.7 ready');
       const totalRows = res.reduce((acc, r) => acc + r.rows.length, 0);
       pushHistory({ sql: queryText.trim(), ok: true, rowCount: totalRows });
@@ -326,6 +328,7 @@ export default function App() {
               sql={sql}
               schema={schema}
               result={results[activeResultIndex] ?? null}
+              runSeq={runSeq}
             />
 
             <div className="result-panel">
