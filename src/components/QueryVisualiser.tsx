@@ -262,7 +262,7 @@ export function QueryVisualiser({ sql, schema, result, runSeq = 0 }: QueryVisual
         onPointerUp={onPointerUp}
         onPointerLeave={onPointerUp}
         onWheel={onWheelZoom}
-        title="Drag to pan · scroll or pinch to zoom"
+        title=""
       >
         <div
           className="viz-flow-3 viz-zoom-wrap"
@@ -284,7 +284,7 @@ export function QueryVisualiser({ sql, schema, result, runSeq = 0 }: QueryVisual
               <div className="flow-table-body">
                 {sourceRows.length > 0 ? (
                   <div className={`linked-rows ${hoveredId ? 'has-hover' : ''}`}>
-                    {sourceRows.slice(0, 12).map((row, idx) => {
+                    {sourceRows.map((row, idx) => {
                       const rowId = getRowId(row, pkCols, idx);
                       const isHot = hoveredId === rowId;
                       return (
