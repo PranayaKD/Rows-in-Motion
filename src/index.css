@@ -1355,3 +1355,102 @@ pre,
     grid-template-columns: 1fr;
   }
 }
+
+/* Collapsible sidebar toggle (dark rounded square) */
+.sidebar-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  border: 1px solid var(--ink);
+  background: var(--ink);
+  color: var(--bg);
+  cursor: pointer;
+  transition: opacity 150ms ease, transform 150ms ease;
+}
+
+.sidebar-toggle-btn:hover {
+  opacity: 0.88;
+}
+
+.workspace.rail-collapsed {
+  grid-template-columns: 0 1fr;
+}
+
+.workspace.rail-collapsed .lesson-rail {
+  overflow: hidden;
+  border-right: none;
+  padding: 0;
+}
+
+/* Floating pill playback & zoom toolbar */
+.viz-pill-toolbar {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px 6px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 99px;
+}
+
+.viz-tool-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border: none;
+  border-radius: 99px;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.viz-tool-btn:hover {
+  background: var(--surface-muted);
+}
+
+.viz-tool-divider {
+  width: 1px;
+  height: 16px;
+  background: var(--border);
+  margin: 0 2px;
+}
+
+/* Smooth zoom & row/tile motion */
+.viz-zoom-wrap {
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes rowFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.linked-row,
+.flow-tile {
+  animation: rowFadeIn 220ms ease both;
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease,
+    transform 150ms ease;
+}
+
+.linked-row.is-hot,
+.flow-tile.is-hot {
+  transform: translateY(-1px);
+}
+
+.viz-pill {
+  transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+}

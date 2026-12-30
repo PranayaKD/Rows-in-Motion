@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Moon, Play, RotateCcw, Square, Sun } from 'lucide-react';
+import { Moon, PanelLeftClose, PanelLeftOpen, Play, RotateCcw, Square, Sun } from 'lucide-react';
 import { SqlEditor } from './components/SqlEditor';
 import { ResultGrid } from './components/ResultGrid';
 import { SchemaBrowser } from './components/SchemaBrowser';
@@ -20,6 +20,7 @@ export default function App() {
   const [activeModuleId, setActiveModuleId] = useState('m1');
   const [mobileTab, setMobileTab] = useState<MobileTab>('visual');
   const [railTab, setRailTab] = useState<RailTab>('chapters');
+  const [railOpen, setRailOpen] = useState(true);
   const activeModuleTitle =
     SQL_SYLLABUS.flatMap((l) => l.modules).find((m) => m.id === activeModuleId)?.title ??
     'Introduction to Databases and SQL';
@@ -111,6 +112,15 @@ export default function App() {
     <div className="app-shell">
       <header className="topbar">
         <div className="brand" title={APP_CONFIG.tagline}>
+          <button
+            type="button"
+            className="sidebar-toggle-btn"
+            onClick={() => setRailOpen((o) => !o)}
+            aria-label={railOpen ? 'Collapse sidebar' : 'Expand sidebar'}
+            title={railOpen ? 'Collapse sidebar' : 'Expand sidebar'}
+          >
+            {railOpen ? <PanelLeftClose size={15} /> : <PanelLeftOpen size={15} />}
+          </button>
           <span className="brand-mark" aria-hidden="true">
             {APP_CONFIG.shortMark}
           </span>
@@ -166,7 +176,7 @@ export default function App() {
         </button>
       </nav>
 
-      <main className="workspace">
+      <main className={`workspace ${railOpen ? '' : 'rail-collapsed'}`}>
         <aside
           className={`lesson-rail ${mobileTab === 'lesson' ? 'mobile-active' : ''}`}
           aria-label="Lesson and database sidebar"

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Pause, Play, SkipBack, SkipForward } from 'lucide-react';
+import { Maximize2, Minus, Pause, Play, Plus, RotateCcw } from 'lucide-react';
 import { planQueryVisualisation, type LogicalStage } from '../visualiser/logicalOrder';
 import type { DatabaseSchema, QueryResult } from '../engine/types';
 
@@ -8,8 +8,6 @@ interface QueryVisualiserProps {
   schema: DatabaseSchema | null;
   result: QueryResult | null;
 }
-
-const SPEEDS = [0.5, 1, 2] as const;
 
 const STAGE_HELP: Record<LogicalStage, string> = {
   FROM: 'Load rows from the source table(s). The original table is never modified.',
@@ -51,7 +49,7 @@ export function QueryVisualiser({ sql, schema, result }: QueryVisualiserProps) {
   const plan = planQueryVisualisation(sql);
   const [step, setStep] = useState(0);
   const [playing, setPlaying] = useState(false);
-  const [speedIdx, setSpeedIdx] = useState(1);
+  const [zoom, setZoom] = useState(1);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
 
   const stageCount = plan.stages.length;
@@ -76,7 +74,6 @@ export function QueryVisualiser({ sql, schema, result }: QueryVisualiserProps) {
 
   useEffect(() => {
     if (!playing || stageCount <= 1) return;
-    const ms = Math.round(1200 / SPEEDS[speedIdx]);
     const id = window.setInterval(() => {
       setStep((prev) => {
         if (prev + 1 >= stageCount) {
@@ -85,9 +82,9 @@ export function QueryVisualiser({ sql, schema, result }: QueryVisualiserProps) {
         }
         return prev + 1;
       });
-    }, ms);
+    }, 1100);
     return () => window.clearInterval(id);
-  }, [playing, speedIdx, stageCount]);
+  }, [playing, stageCount]);
 
   if (!plan.supported) {
     return (
@@ -119,49 +116,58 @@ export function QueryVisualiser({ sql, schema, result }: QueryVisualiserProps) {
           ))}
         </div>
 
-        <div className="viz-controls">
+        <div className="viz-pill-toolbar" aria-label="Canvas playback and zoom controls">
           <button
             type="button"
-            className="icon-btn"
-            aria-label="Previous stage"
-            disabled={safeStep === 0}
-            onClick={() => {
-              setPlaying(false);
-              setStep((s) => Math.max(0, s - 1));
-            }}
-          >
-            <SkipBack size={13} />
-          </button>
-          <button
-            type="button"
-            className="icon-btn"
+            className="viz-tool-btn"
             aria-label={playing ? 'Pause playback' : 'Play stages'}
+            title={playing ? 'Pause' : 'Play'}
             onClick={() => {
               if (!playing && safeStep >= stageCount - 1) setStep(0);
               setPlaying((p) => !p);
             }}
           >
-            {playing ? <Pause size={13} /> : <Play size={13} />}
+            {playing ? <Pause size={14} /> : <Play size={14} />}
           </button>
           <button
             type="button"
-            className="icon-btn"
-            aria-label="Next stage"
-            disabled={safeStep >= stageCount - 1}
+            className="viz-tool-btn"
+            aria-label="Replay from step 1"
+            title="Replay"
             onClick={() => {
-              setPlaying(false);
-              setStep((s) => Math.min(stageCount - 1, s + 1));
+              setStep(0);
+              setPlaying(true);
             }}
           >
-            <SkipForward size={13} />
+            <RotateCcw size={14} />
+          </button>
+          <span className="viz-tool-divider" aria-hidden="true" />
+          <button
+            type="button"
+            className="viz-tool-btn"
+            aria-label="Zoom out"
+            title="Zoom out"
+            onClick={() => setZoom((z) => Math.max(0.75, Number((z - 0.1).toFixed(2))))}
+          >
+            <Minus size={14} />
           </button>
           <button
             type="button"
-            className="icon-btn mono"
-            aria-label="Change playback speed"
-            onClick={() => setSpeedIdx((i) => (i + 1) % SPEEDS.length)}
+            className="viz-tool-btn"
+            aria-label="Reset zoom"
+            title="Fit view"
+            onClick={() => setZoom(1)}
           >
-            {SPEEDS[speedIdx]}x
+            <Maximize2 size={13} />
+          </button>
+          <button
+            type="button"
+            className="viz-tool-btn"
+            aria-label="Zoom in"
+            title="Zoom in"
+            onClick={() => setZoom((z) => Math.min(1.25, Number((z + 0.1).toFixed(2))))}
+          >
+            <Plus size={14} />
           </button>
         </div>
       </div>
@@ -176,7 +182,10 @@ export function QueryVisualiser({ sql, schema, result }: QueryVisualiserProps) {
         </div>
       )}
 
-      <div className="viz-flow-3">
+      <div
+        className="viz-flow-3 viz-zoom-wrap"
+        style={{ transform: `scale(${zoom})`, transformOrigin: 'top center' }}
+      >
         <div className="flow-box">
           <div className="flow-box-label">DATABASE</div>
           <div className="flow-table-card">
