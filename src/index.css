@@ -1541,3 +1541,25 @@ pre,
 .skel-short {
   width: 60%;
 }
+
+/* Toggleable subtopic buttons in syllabus */
+button.syllabus-section-item {
+  width: 100%;
+  border: none;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  border-radius: 3px;
+  font-family: var(--font-sans);
+}
+
+button.syllabus-section-item:hover {
+  background: var(--surface-muted);
+  color: var(--ink);
+}
+
+button.syllabus-section-item.active {
+  background: var(--action-soft);
+  color: var(--action);
+  font-weight: 600;
+}

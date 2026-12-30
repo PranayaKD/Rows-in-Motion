@@ -23,7 +23,8 @@ type RailTab = 'chapters' | 'schema' | 'history';
 
 export default function App() {
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
-  const [activeModuleId, setActiveModuleId] = useState('m1');
+  const [activeModuleId, setActiveModuleId] = useState<string>('m1');
+  const [activeSectionId, setActiveSectionId] = useState<string | null>(null);
   const [mobileTab, setMobileTab] = useState<MobileTab>('visual');
   const [railTab, setRailTab] = useState<RailTab>('chapters');
   const [railOpen, setRailOpen] = useState(true);
@@ -238,7 +239,10 @@ export default function App() {
                         <button
                           type="button"
                           className={`rail-item ${isActive ? 'active' : ''}`}
-                          onClick={() => setActiveModuleId(mod.id)}
+                          onClick={() => {
+                            setActiveModuleId((curr) => (curr === mod.id ? '' : mod.id));
+                            setActiveSectionId(null);
+                          }}
                           aria-expanded={isActive}
                         >
                           <span className="rail-index">
@@ -249,12 +253,26 @@ export default function App() {
                         {isActive && (
                           <>
                             <ul className="syllabus-sections">
-                              {mod.sections.map((sec) => (
-                                <li key={sec.id} className="syllabus-section-item">
-                                  <span className="mono syllabus-sec-id">{sec.id}</span>
-                                  <span>{sec.title}</span>
-                                </li>
-                              ))}
+                              {mod.sections.map((sec) => {
+                                const secOpen = activeSectionId === sec.id;
+                                return (
+                                  <li key={sec.id}>
+                                    <button
+                                      type="button"
+                                      className={`syllabus-section-item ${secOpen ? 'active' : ''}`}
+                                      aria-expanded={secOpen}
+                                      onClick={() =>
+                                        setActiveSectionId((curr) =>
+                                          curr === sec.id ? null : sec.id,
+                                        )
+                                      }
+                                    >
+                                      <span className="mono syllabus-sec-id">{sec.id}</span>
+                                      <span>{sec.title}</span>
+                                    </button>
+                                  </li>
+                                );
+                              })}
                             </ul>
                             {activeLesson && (
                               <LessonViewer
