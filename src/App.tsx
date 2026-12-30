@@ -7,7 +7,10 @@ import { QueryHistory } from './components/QueryHistory';
 import { QueryVisualiser } from './components/QueryVisualiser';
 import { SQL_SYLLABUS } from './lessons/syllabus';
 import { MODULE_LESSONS } from './lessons/moduleLessons';
+import { MODULE_LESSONS_PART2 } from './lessons/moduleLessonsPart2';
 import { LessonViewer } from './components/LessonViewer';
+
+const ALL_LESSONS = { ...MODULE_LESSONS, ...MODULE_LESSONS_PART2 };
 import { APP_CONFIG } from './config/appConfig';
 import { useQueryStore } from './store/useQueryStore';
 import { explainMySQLError } from './engine/mysqlErrors';
@@ -44,7 +47,7 @@ export default function App() {
       return next;
     });
   };
-  const activeLesson = MODULE_LESSONS[activeModuleId] ?? null;
+  const activeLesson = ALL_LESSONS[activeModuleId] ?? null;
   const activeModuleTitle =
     SQL_SYLLABUS.flatMap((l) => l.modules).find((m) => m.id === activeModuleId)?.title ??
     'Introduction to Databases and SQL';
