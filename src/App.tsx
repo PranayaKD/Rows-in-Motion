@@ -22,7 +22,7 @@ type MobileTab = 'lesson' | 'query' | 'visual';
 type RailTab = 'chapters' | 'schema' | 'history';
 
 export default function App() {
-  const [theme, setTheme] = useState<'light' | 'dark'>('light');
+  const [theme, setTheme] = useState<'light' | 'dark'>('dark');
   const [activeModuleId, setActiveModuleId] = useState<string>('m1');
   const [activeSectionId, setActiveSectionId] = useState<string | null>(null);
   const [mobileTab, setMobileTab] = useState<MobileTab>('visual');

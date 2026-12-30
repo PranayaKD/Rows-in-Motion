@@ -1588,3 +1588,54 @@ button.syllabus-section-item.active {
   font-weight: 600;
   color: var(--removed);
 }
+
+/* Default dark mode (high-contrast, crisp visibility) & warm-paper + lime green light mode */
+:root {
+  --bg: #f3f0e9;
+  --surface: #fbfaf6;
+  --surface-muted: #e8e3d8;
+  --ink: #1f1d1a;
+  --ink-muted: #575249;
+  --border: #d4cec2;
+  --action: #65a30d;
+  --action-hover: #4d7c0f;
+  --action-soft: rgba(101, 163, 13, 0.14);
+  --kept: #15803d;
+  --kept-soft: rgba(21, 128, 61, 0.12);
+  --removed: #b91c1c;
+  --removed-soft: rgba(185, 28, 28, 0.1);
+  --group: #6d28d9;
+  --group-soft: rgba(109, 40, 217, 0.1);
+}
+
+[data-theme='dark'] {
+  --bg: #11110f;
+  --surface: #1a1916;
+  --surface-muted: #24231f;
+  --ink: #f5f2eb;
+  --ink-muted: #b3ada2;
+  --border: #3a3832;
+  --action: #84cc16;
+  --action-hover: #a3e635;
+  --action-soft: rgba(132, 204, 22, 0.16);
+  --kept: #4ade80;
+  --kept-soft: rgba(74, 222, 128, 0.14);
+  --removed: #f87171;
+  --removed-soft: rgba(248, 113, 113, 0.14);
+  --group: #c084fc;
+  --group-soft: rgba(192, 132, 252, 0.14);
+}
+
+/* Use theme-aware accent on all linked hover & active states */
+.linked-row.is-hot,
+.flow-tile.is-hot {
+  border-color: var(--action);
+  background: var(--action-soft);
+}
+
+[data-theme='dark'] .btn-primary,
+[data-theme='dark'] .viz-pill.active,
+[data-theme='light'] .btn-primary,
+[data-theme='light'] .viz-pill.active {
+  color: #11110f;
+}
