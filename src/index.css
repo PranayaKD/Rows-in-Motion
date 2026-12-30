@@ -1770,3 +1770,8 @@ button.syllabus-section-item.active {
     padding: 0 8px;
   }
 }
+
+/* Full-height canvas when Editor tab is not active */
+.center-pane.canvas-full {
+  grid-template-rows: 1fr;
+}

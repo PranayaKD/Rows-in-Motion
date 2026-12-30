@@ -416,7 +416,7 @@ export default function App() {
           )}
         </aside>
 
-        <div className="center-pane">
+        <div className={`center-pane ${navView === 'learn' ? 'canvas-full' : ''}`}>
           <section
             className={`visual-pane ${mobileTab === 'visual' ? 'mobile-active' : ''}`}
             aria-label="Query visualiser and results"
@@ -438,6 +438,7 @@ export default function App() {
             </div>
           </section>
 
+          {navView === 'editor' && (
           <section
             className={`editor-pane ${mobileTab === 'query' ? 'mobile-active' : ''}`}
             aria-label="SQL editor"
@@ -478,6 +479,7 @@ export default function App() {
               </span>
             </div>
           </section>
+          )}
         </div>
       </main>
       )}
