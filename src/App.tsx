@@ -10,6 +10,7 @@ import { APP_CONFIG } from './config/appConfig';
 import { useQueryStore } from './store/useQueryStore';
 import { explainMySQLError } from './engine/mysqlErrors';
 import { splitSqlStatements } from './engine/sqlSplit';
+import { mysqlEngine } from './engine/mysqlWasmEngine';
 
 type MobileTab = 'lesson' | 'query' | 'visual';
 type RailTab = 'chapters' | 'schema' | 'history';
@@ -34,8 +35,10 @@ export default function App() {
     history,
     setSql,
     setStatus,
+    setResults,
     setActiveResultIndex,
     setError,
+    setSchema,
     pushHistory,
     clearHistory,
   } = useQueryStore();
@@ -44,23 +47,60 @@ export default function App() {
     document.documentElement.setAttribute('data-theme', theme);
   }, [theme]);
 
-  const handleRun = (queryText: string) => {
+  useEffect(() => {
+    let cancelled = false;
+    setStatus('loading', 'Loading MySQL WASM...');
+    mysqlEngine
+      .init()
+      .then(() => mysqlEngine.getSchema())
+      .then((loadedSchema) => {
+        if (cancelled) return;
+        setSchema(loadedSchema);
+        setStatus('ready', 'MySQL 9.7 ready');
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        setError(explainMySQLError(err));
+        setStatus('error', 'Engine load failed');
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [setError, setSchema, setStatus]);
+
+  const handleRun = async (queryText: string) => {
     const statements = splitSqlStatements(queryText);
     if (statements.length === 0) return;
 
-    // Engine worker wiring connects to mysql-wasm in the next step;
-    // never fabricate query results in the meantime.
-    const msg = new Error(
-      `Parsed ${statements.length} SQL statement${statements.length === 1 ? '' : 's'}, but the mysql-wasm Web Worker is not loaded yet.`,
-    );
-    setError(explainMySQLError(msg));
-    setStatus('idle', 'Worker not connected yet');
-    pushHistory({ sql: queryText.trim(), ok: false });
+    setStatus('running', 'Running...');
+    try {
+      const res = await mysqlEngine.run(queryText);
+      setResults(res);
+      setStatus('ready', 'MySQL 9.7 ready');
+      const totalRows = res.reduce((acc, r) => acc + r.rows.length, 0);
+      pushHistory({ sql: queryText.trim(), ok: true, rowCount: totalRows });
+      const refreshed = await mysqlEngine.getSchema();
+      setSchema(refreshed);
+    } catch (err) {
+      setError(explainMySQLError(err));
+      setStatus('ready', 'MySQL 9.7 ready');
+      pushHistory({ sql: queryText.trim(), ok: false });
+    }
   };
 
-  const handleReset = () => {
-    setError(null);
-    setStatus('idle', 'Database reset pending worker');
+  const handleReset = async () => {
+    setStatus('running', 'Resetting database...');
+    try {
+      await mysqlEngine.reset();
+      const refreshed = await mysqlEngine.getSchema();
+      setSchema(refreshed);
+      setError(null);
+      setResults([]);
+      setStatus('ready', 'Database reset');
+    } catch (err) {
+      setError(explainMySQLError(err));
+      setStatus('error', 'Reset failed');
+    }
   };
 
   const handleCancel = () => {
