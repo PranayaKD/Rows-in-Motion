@@ -1,10 +1,24 @@
 import { useEffect, useState } from 'react';
-import { Moon, PanelLeftClose, PanelLeftOpen, Play, RotateCcw, Square, Sun } from 'lucide-react';
+import {
+  BookOpen,
+  Code2,
+  FileText,
+  Layers,
+  Moon,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Play,
+  RotateCcw,
+  Square,
+  Sun,
+  Trophy,
+} from 'lucide-react';
 import { SqlEditor } from './components/SqlEditor';
 import { ResultGrid } from './components/ResultGrid';
 import { SchemaBrowser } from './components/SchemaBrowser';
 import { QueryHistory } from './components/QueryHistory';
 import { QueryVisualiser } from './components/QueryVisualiser';
+import { CheatsheetView } from './components/CheatsheetView';
 import { SQL_SYLLABUS } from './lessons/syllabus';
 import { MODULE_LESSONS } from './lessons/moduleLessons';
 import { MODULE_LESSONS_PART2 } from './lessons/moduleLessonsPart2';
@@ -20,6 +34,7 @@ import { mysqlEngine } from './engine/mysqlWasmEngine';
 
 type MobileTab = 'lesson' | 'query' | 'visual';
 type RailTab = 'chapters' | 'schema' | 'history';
+type NavView = 'learn' | 'editor' | 'cheatsheet' | 'progress';
 
 export default function App() {
   const [theme, setTheme] = useState<'light' | 'dark'>('dark');
@@ -29,6 +44,7 @@ export default function App() {
   const [mobileTab, setMobileTab] = useState<MobileTab>('visual');
   const [railTab, setRailTab] = useState<RailTab>('chapters');
   const [railOpen, setRailOpen] = useState(true);
+  const [navView, setNavView] = useState<NavView>('learn');
   const [completedIds, setCompletedIds] = useState<string[]>(() => {
     try {
       const raw = localStorage.getItem('rows-in-motion:progress:v1');
@@ -152,11 +168,52 @@ export default function App() {
           >
             {railOpen ? <PanelLeftClose size={15} /> : <PanelLeftOpen size={15} />}
           </button>
-          <span className="brand-mark" aria-hidden="true">
-            {APP_CONFIG.shortMark}
+          <span className="brand-mark brand-logo" aria-hidden="true">
+            <Layers size={14} />
           </span>
           <span>{APP_CONFIG.name}</span>
         </div>
+
+        <nav className="top-nav-tabs" aria-label="Main sections">
+          <button
+            type="button"
+            className={`nav-tab ${navView === 'learn' ? 'active' : ''}`}
+            onClick={() => setNavView('learn')}
+          >
+            <BookOpen size={14} />
+            <span>Learn</span>
+          </button>
+          <button
+            type="button"
+            className={`nav-tab ${navView === 'editor' ? 'active' : ''}`}
+            onClick={() => setNavView('editor')}
+            title="SQL Editor"
+            aria-label="SQL Editor"
+          >
+            <Code2 size={15} />
+            <span>Editor</span>
+          </button>
+          <button
+            type="button"
+            className={`nav-tab ${navView === 'cheatsheet' ? 'active' : ''}`}
+            onClick={() => setNavView('cheatsheet')}
+            title="MySQL Cheatsheet"
+            aria-label="MySQL Cheatsheet"
+          >
+            <FileText size={14} />
+            <span>Cheatsheet</span>
+          </button>
+          <button
+            type="button"
+            className={`nav-tab ${navView === 'progress' ? 'active' : ''}`}
+            onClick={() => setNavView('progress')}
+            title="Progress"
+            aria-label="Progress"
+          >
+            <Trophy size={14} />
+            <span>{completedIds.length}/78</span>
+          </button>
+        </nav>
 
         <div className="topbar-actions">
           <span className="status-pill" aria-live="polite">
@@ -207,7 +264,47 @@ export default function App() {
         </button>
       </nav>
 
-      <main className={`workspace ${railOpen ? '' : 'rail-collapsed'}`}>
+      {navView === 'cheatsheet' ? (
+        <CheatsheetView />
+      ) : navView === 'progress' ? (
+        <div className="cheatsheet-page">
+          <div className="cheatsheet-header">
+            <h2>Your Progress</h2>
+            <p>
+              Completed <strong>{completedIds.length}</strong> of <strong>78</strong> exercises
+              across 26 MySQL 8.x modules.
+            </p>
+          </div>
+          <div className="cheatsheet-grid">
+            {SQL_SYLLABUS.flatMap((l) => l.modules).map((mod) => {
+              const lesson = ALL_LESSONS[mod.id];
+              const doneCount = lesson
+                ? lesson.exercises.filter((e) => completedIds.includes(e.id)).length
+                : 0;
+              return (
+                <button
+                  key={mod.id}
+                  type="button"
+                  className="cheat-card"
+                  style={{ textAlign: 'left', cursor: 'pointer' }}
+                  onClick={() => {
+                    setActiveModuleId(mod.id);
+                    setNavView('learn');
+                  }}
+                >
+                  <h3>
+                    {String(mod.number).padStart(2, '0')} · {mod.title}
+                  </h3>
+                  <div className="mono" style={{ fontSize: 12, color: 'var(--ink-muted)' }}>
+                    {doneCount} / 3 exercises completed
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      ) : (
+        <main className={`workspace ${railOpen ? '' : 'rail-collapsed'}`}>
         <aside
           className={`lesson-rail ${mobileTab === 'lesson' ? 'mobile-active' : ''}`}
           aria-label="Lesson and database sidebar"
@@ -383,6 +480,7 @@ export default function App() {
           </section>
         </div>
       </main>
+      )}
     </div>
   );
 }
