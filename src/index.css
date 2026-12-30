@@ -1,39 +1,39 @@
 :root {
-  --bg: #f7f9fc;
+  --bg: #f6f4ef;
   --surface: #ffffff;
-  --surface-muted: #f0f3f8;
-  --ink: #14213d;
-  --ink-muted: #4b5a78;
-  --border: #d8e0ec;
-  --action: #2447d8;
-  --action-hover: #1d3ab3;
-  --action-soft: #e9eeff;
-  --kept: #137a5a;
-  --kept-soft: #e6f4ef;
-  --removed: #b42318;
-  --removed-soft: #fdecec;
-  --group: #8a4fbf;
-  --group-soft: #f3ecfa;
+  --surface-muted: #efece5;
+  --ink: #1c1b18;
+  --ink-muted: #5c5952;
+  --border: #ddd8ce;
+  --action: #1c1b18;
+  --action-hover: #33312b;
+  --action-soft: #e9e5dc;
+  --kept: #1e6b4b;
+  --kept-soft: #e6f2ec;
+  --removed: #a12d24;
+  --removed-soft: #f9e9e7;
+  --group: #6b4a8e;
+  --group-soft: #f1ecf6;
   --font-sans: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
 }
 
 [data-theme='dark'] {
-  --bg: #0d1321;
-  --surface: #141c2e;
-  --surface-muted: #1b253b;
-  --ink: #edf2f9;
-  --ink-muted: #9aa7c2;
-  --border: #2a3652;
-  --action: #5c7cfa;
-  --action-hover: #748ffc;
-  --action-soft: #1b274d;
-  --kept: #34d399;
-  --kept-soft: #112e25;
+  --bg: #161513;
+  --surface: #1e1d1a;
+  --surface-muted: #262420;
+  --ink: #f1eee8;
+  --ink-muted: #a6a095;
+  --border: #36332d;
+  --action: #f1eee8;
+  --action-hover: #dcd7cc;
+  --action-soft: #2e2c26;
+  --kept: #4ade80;
+  --kept-soft: #172b20;
   --removed: #f87171;
-  --removed-soft: #36191a;
+  --removed-soft: #331c1a;
   --group: #c084fc;
-  --group-soft: #2a1d3d;
+  --group-soft: #291f33;
 }
 
 *,
@@ -1145,4 +1145,10 @@ pre,
   .viz-arrow {
     display: none;
   }
+}
+
+/* High-contrast button text in dark mode with warm charcoal/paper palette */
+[data-theme='dark'] .btn-primary,
+[data-theme='dark'] .viz-pill.active {
+  color: #161513;
 }
