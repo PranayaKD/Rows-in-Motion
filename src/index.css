@@ -1454,3 +1454,90 @@ pre,
 .viz-pill {
   transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
 }
+
+/* Exact warm-paper + ivory + terracotta/coral polish */
+:root {
+  --bg: #f3f0e9;
+  --surface: #fbfaf6;
+  --ink: #1f1d1a;
+  --action: #e8714f;
+  --action-hover: #d45d3b;
+  --action-soft: rgba(232, 113, 79, 0.14);
+}
+
+/* Focus-dim cross-highlighting: dim non-hovered rows & tiles to 35% */
+.linked-rows.has-hover .linked-row:not(.is-hot),
+.flow-tiles.has-hover .flow-tile:not(.is-hot) {
+  opacity: 0.35;
+}
+
+.linked-row.is-hot,
+.flow-tile.is-hot {
+  opacity: 1;
+  border-color: #e8714f;
+  background: rgba(232, 113, 79, 0.14);
+  transform: translateY(-1px);
+}
+
+.flow-status-wait {
+  padding: 1px 6px;
+  border-radius: 99px;
+  background: var(--surface-muted);
+  color: var(--ink-muted);
+  border: 1px solid var(--border);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+/* Animated skeleton loader cards in APP before query runs */
+@keyframes skelPulse {
+  0%, 100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.flow-skeletons {
+  padding: 8px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.flow-skeleton-card {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  animation: skelPulse 1.6s ease-in-out infinite;
+}
+
+.skel-dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 99px;
+  background: var(--surface-muted);
+  flex-shrink: 0;
+}
+
+.skel-lines {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.skel-line {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--surface-muted);
+}
+
+.skel-short {
+  width: 60%;
+}

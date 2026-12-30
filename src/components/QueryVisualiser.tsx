@@ -221,7 +221,7 @@ export function QueryVisualiser({ sql, schema, result }: QueryVisualiserProps) {
             </div>
             <div className="flow-table-body">
               {result && displayRows.length > 0 ? (
-                <div className="linked-rows">
+                <div className={`linked-rows ${hoveredId ? 'has-hover' : ''}`}>
                   {displayRows.map((row, idx) => {
                     const rowId = getRowId(row, pkCols, idx);
                     const isHot = hoveredId === rowId;
@@ -229,6 +229,7 @@ export function QueryVisualiser({ sql, schema, result }: QueryVisualiserProps) {
                       <div
                         key={rowId}
                         className={`linked-row ${isHot ? 'is-hot' : ''}`}
+                        style={{ animationDelay: `${idx * 30}ms` }}
                         onMouseEnter={() => setHoveredId(rowId)}
                         onMouseLeave={() => setHoveredId(null)}
                       >
@@ -242,7 +243,7 @@ export function QueryVisualiser({ sql, schema, result }: QueryVisualiserProps) {
                   })}
                 </div>
               ) : (
-                <div className="flow-empty">Press Ctrl+Enter to populate result rows.</div>
+                <div className="flow-empty">Run a query to fill the result.</div>
               )}
             </div>
           </div>
@@ -251,16 +252,18 @@ export function QueryVisualiser({ sql, schema, result }: QueryVisualiserProps) {
         <div className="flow-box">
           <div className="flow-box-label">
             APP{' '}
-            {result && (
+            {result ? (
               <span className="flow-status-ok">
-                {result.rows.length} rows → {displayRows.length} tiles
+                {result.rows.length} rows → {displayRows.length} cards
               </span>
+            ) : (
+              <span className="flow-status-wait">nothing loaded yet</span>
             )}
           </div>
           <div className="flow-app-frame">
             <div className="flow-app-chrome mono">app.rowsinmotion.local</div>
             {result && displayRows.length > 0 ? (
-              <div className="flow-tiles">
+              <div className={`flow-tiles ${hoveredId ? 'has-hover' : ''}`}>
                 {displayRows.map((row, idx) => {
                   const rowId = getRowId(row, pkCols, idx);
                   const isHot = hoveredId === rowId;
@@ -271,6 +274,7 @@ export function QueryVisualiser({ sql, schema, result }: QueryVisualiserProps) {
                     <div
                       key={rowId}
                       className={`flow-tile ${isHot ? 'is-hot' : ''}`}
+                      style={{ animationDelay: `${idx * 35}ms` }}
                       onMouseEnter={() => setHoveredId(rowId)}
                       onMouseLeave={() => setHoveredId(null)}
                     >
@@ -288,7 +292,17 @@ export function QueryVisualiser({ sql, schema, result }: QueryVisualiserProps) {
                 })}
               </div>
             ) : (
-              <div className="flow-empty">Waiting for rows...</div>
+              <div className="flow-skeletons" aria-label="Waiting for query results">
+                {[0, 1, 2, 3].map((i) => (
+                  <div key={i} className="flow-skeleton-card">
+                    <span className="skel-dot" />
+                    <span className="skel-lines">
+                      <span className="skel-line skel-short" />
+                      <span className="skel-line" />
+                    </span>
+                  </div>
+                ))}
+              </div>
             )}
           </div>
         </div>
