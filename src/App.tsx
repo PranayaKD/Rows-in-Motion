@@ -8,9 +8,10 @@ import { QueryVisualiser } from './components/QueryVisualiser';
 import { SQL_SYLLABUS } from './lessons/syllabus';
 import { MODULE_LESSONS } from './lessons/moduleLessons';
 import { MODULE_LESSONS_PART2 } from './lessons/moduleLessonsPart2';
+import { MODULE_LESSONS_PART3 } from './lessons/moduleLessonsPart3';
 import { LessonViewer } from './components/LessonViewer';
 
-const ALL_LESSONS = { ...MODULE_LESSONS, ...MODULE_LESSONS_PART2 };
+const ALL_LESSONS = { ...MODULE_LESSONS, ...MODULE_LESSONS_PART2, ...MODULE_LESSONS_PART3 };
 import { APP_CONFIG } from './config/appConfig';
 import { useQueryStore } from './store/useQueryStore';
 import { explainMySQLError } from './engine/mysqlErrors';
