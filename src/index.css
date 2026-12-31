@@ -2230,3 +2230,16 @@ button.syllabus-section-item.active {
   outline: 2px solid var(--action);
   background: var(--action-soft);
 }
+
+/* Keep DATABASE and QUERY RESULT compact and centered beside the iPhone frame */
+.viz-flow-wsq {
+  grid-template-columns: minmax(280px, 460px) 248px !important;
+  justify-content: center !important;
+  gap: 28px !important;
+  padding: 10px 16px !important;
+}
+
+.viz-wsq-left .flow-table-body {
+  max-height: 225px !important;
+  min-height: 140px !important;
+}
