@@ -441,7 +441,8 @@ export function QueryVisualiser({ sql, schema, result, runSeq = 0, onRunDemo }: 
                 <span className="flow-status-wait">nothing loaded yet</span>
               )}
             </div>
-            <div className="flow-app-frame">
+            <div className="flow-app-frame flow-iphone-frame">
+              <div className="flow-iphone-island" aria-hidden="true" />
               <div className="flow-app-chrome mono">app.rowsinmotion.local</div>
               {showAppCards ? (
                 <div className={`flow-tiles ${hoveredId ? 'has-hover' : ''}`}>

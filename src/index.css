@@ -2092,3 +2092,51 @@ button.syllabus-section-item.active {
   border-color: var(--action);
   color: var(--surface);
 }
+
+/* iPhone-style mobile mockup frame for the APP column in the Canvas */
+.flow-iphone-frame {
+  width: 240px;
+  max-width: 100%;
+  border-radius: 30px !important;
+  border: 5px solid var(--ink) !important;
+  padding: 10px 10px 14px !important;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  margin: 0 auto;
+}
+
+.flow-iphone-island {
+  width: 68px;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--ink);
+  margin: 0 auto 8px;
+  flex-shrink: 0;
+}
+
+.flow-iphone-frame::after {
+  content: '';
+  display: block;
+  width: 72px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--border);
+  margin: 10px auto 0;
+  flex-shrink: 0;
+}
+
+.flow-iphone-frame .flow-tiles {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+  max-height: calc(100vh - 340px);
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.flow-iphone-frame .flow-app-chrome {
+  text-align: center;
+  border-radius: 8px;
+  margin-bottom: 8px;
+}
