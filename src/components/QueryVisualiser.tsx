@@ -149,6 +149,30 @@ export function QueryVisualiser({ sql, schema, result, runSeq = 0, onRunDemo }: 
     return () => window.clearInterval(id);
   }, [playing, stageCount]);
 
+  // Keyboard shortcuts matching wellstructuredqueries.com: ← → step, R replay, P play/pause
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || (e.target as HTMLElement | null)?.isContentEditable) {
+        return;
+      }
+      if (e.key === 'ArrowRight') {
+        setPlaying(false);
+        setStep((prev) => Math.min(stageCount - 1, prev + 1));
+      } else if (e.key === 'ArrowLeft') {
+        setPlaying(false);
+        setStep((prev) => Math.max(0, prev - 1));
+      } else if (e.key.toLowerCase() === 'r') {
+        setStep(0);
+        setPlaying(true);
+      } else if (e.key.toLowerCase() === 'p') {
+        setPlaying((p) => !p);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [stageCount]);
+
   const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if ((e.target as HTMLElement).closest('button')) return;
     setDragging(true);
@@ -469,6 +493,52 @@ export function QueryVisualiser({ sql, schema, result, runSeq = 0, onRunDemo }: 
             </div>
           </div>
         </div>
+      </div>
+
+      {/* Bottom step bar matching wellstructuredqueries.com */}
+      <div className="viz-bottom-stepper" aria-label="Step navigation">
+        <button
+          type="button"
+          className="icon-btn"
+          disabled={safeStep <= 0}
+          onClick={() => {
+            setPlaying(false);
+            setStep((s) => Math.max(0, s - 1));
+          }}
+        >
+          ← Back
+        </button>
+
+        <div className="viz-step-track">
+          {plan.stages.map((item, idx) => (
+            <div key={item.stage} className="viz-step-node-wrap">
+              {idx > 0 && <span className={`viz-step-line ${idx <= safeStep ? 'done' : ''}`} />}
+              <button
+                type="button"
+                className={`viz-step-chip ${idx === safeStep ? 'active' : idx < safeStep ? 'done' : ''}`}
+                onClick={() => {
+                  setPlaying(false);
+                  setStep(idx);
+                }}
+              >
+                <span className="viz-step-num">{idx + 1}</span>
+                <span>{item.stage}</span>
+              </button>
+            </div>
+          ))}
+        </div>
+
+        <button
+          type="button"
+          className="btn-primary"
+          disabled={safeStep >= stageCount - 1}
+          onClick={() => {
+            setPlaying(false);
+            setStep((s) => Math.min(stageCount - 1, s + 1));
+          }}
+        >
+          {safeStep < stageCount - 1 ? `Next: ${plan.stages[safeStep + 1].stage} →` : 'Done'}
+        </button>
       </div>
     </div>
   );
