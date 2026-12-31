@@ -90,6 +90,8 @@ export function QueryVisualiser({ sql, schema, result, runSeq = 0, onRunDemo }: 
   const isSelectStage = stageName === 'SELECT' || stageName === 'DISTINCT';
   const isOrderStage = stageName === 'ORDER BY' || stageName === 'LIMIT';
   const isScanStage = stageName === 'FROM' || stageName === 'JOIN';
+  const isFinalStage = stageCount <= 1 || safeStep === stageCount - 1;
+  const showAppCards = Boolean(result && displayRows.length > 0 && isFinalStage);
 
   useEffect(() => {
     setStep(0);
@@ -417,7 +419,7 @@ export function QueryVisualiser({ sql, schema, result, runSeq = 0, onRunDemo }: 
             </div>
             <div className="flow-app-frame">
               <div className="flow-app-chrome mono">app.rowsinmotion.local</div>
-              {result && displayRows.length > 0 ? (
+              {showAppCards ? (
                 <div className={`flow-tiles ${hoveredId ? 'has-hover' : ''}`}>
                   {displayRows.map((row, idx) => {
                     const rowId = getRowId(row, pkCols, idx);
@@ -427,9 +429,9 @@ export function QueryVisualiser({ sql, schema, result, runSeq = 0, onRunDemo }: 
                     const valKey = displayCols[displayCols.length - 1]?.name;
                     return (
                       <div
-                        key={rowId}
-                        className={`flow-tile ${isHot ? 'is-hot' : ''}`}
-                        style={{ animationDelay: `${idx * 35}ms` }}
+                        key={`${rowId}-${runSeq}-card`}
+                        className={`flow-tile qt-card-arrive ${isHot ? 'is-hot' : ''}`}
+                        style={{ animationDelay: `${idx * 75}ms` }}
                         onMouseEnter={() => setHoveredId(rowId)}
                         onMouseLeave={() => setHoveredId(null)}
                       >
@@ -437,7 +439,9 @@ export function QueryVisualiser({ sql, schema, result, runSeq = 0, onRunDemo }: 
                           {titleKey ? formatShort(row[titleKey]) : `Row ${idx + 1}`}
                         </div>
                         <div className="flow-tile-meta">
-                          <span>{subKey ? formatShort(row[subKey]) : ''}</span>
+                          <span className="flow-tile-sub">
+                            {subKey ? formatShort(row[subKey]) : ''}
+                          </span>
                           {valKey && valKey !== titleKey && (
                             <strong className="mono">{formatShort(row[valKey])}</strong>
                           )}
@@ -448,6 +452,9 @@ export function QueryVisualiser({ sql, schema, result, runSeq = 0, onRunDemo }: 
                 </div>
               ) : (
                 <div className="flow-skeletons" aria-label="Waiting for query results">
+                  <div className="flow-waiting-pill mono">
+                    {result ? 'running query stages...' : 'waiting for rows...'}
+                  </div>
                   {[0, 1, 2, 3].map((i) => (
                     <div key={i} className="flow-skeleton-card">
                       <span className="skel-dot" />
