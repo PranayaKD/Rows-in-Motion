@@ -320,15 +320,22 @@ export function QueryVisualiser({ sql, schema, result, runSeq = 0, onRunDemo }: 
         title=""
       >
         <div
-          className="viz-flow-3 viz-zoom-wrap"
+          className="viz-flow-wsq viz-zoom-wrap"
           style={{
             transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`,
             transformOrigin: 'top center',
           }}
         >
+          {/* Left stack: DATABASE (top-left) + QUERY RESULT (bottom-left) */}
+          <div className="viz-wsq-left">
           {/* Column 1: DATABASE (actual source rows, 3-way linked hover) */}
           <div className="flow-box">
-            <div className="flow-box-label">DATABASE</div>
+            <div className="flow-box-label" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <span>DATABASE</span>
+              {result && (
+                <span className="wsq-callout wsq-callout-ok">still all here</span>
+              )}
+            </div>
             <div className="flow-table-card">
               <div className="flow-table-head">
                 <span className="mono">{sourceTableName ?? 'table'}</span>
@@ -428,17 +435,20 @@ export function QueryVisualiser({ sql, schema, result, runSeq = 0, onRunDemo }: 
               </div>
             </div>
           </div>
+          </div>
 
           {/* Column 3: APP preview (3-way linked hover + skeleton loader) */}
-          <div className="flow-box">
-            <div className="flow-box-label">
-              APP{' '}
-              {result ? (
-                <span className="flow-status-ok">
-                  {result.rows.length} rows → {displayRows.length} cards
+          <div className="flow-box viz-wsq-right">
+            <div className="flow-box-label" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <span>APP</span>
+              {showAppCards ? (
+                <span className="wsq-callout wsq-callout-ok">
+                  ✓ {result?.rows.length ?? 0} rows → {displayRows.length} cards
                 </span>
               ) : (
-                <span className="flow-status-wait">nothing loaded yet</span>
+                <span className="wsq-callout">
+                  {result ? 'running stages...' : 'waiting for a query'}
+                </span>
               )}
             </div>
             <div className="flow-app-frame flow-iphone-frame">

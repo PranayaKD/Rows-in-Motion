@@ -2168,3 +2168,65 @@ button.syllabus-section-item.active {
   white-space: nowrap !important;
   width: 100% !important;
 }
+
+/* wellstructuredqueries.com 3-card Canvas layout: DATABASE top-left, QUERY RESULT bottom-left, APP iPhone right */
+.viz-flow-wsq {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 260px;
+  gap: 24px;
+  align-items: start;
+  padding: 12px 16px;
+}
+
+.viz-wsq-left {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.viz-wsq-right {
+  position: sticky;
+  top: 0;
+}
+
+/* Floating callout pills (still all here / waiting for a query / ✓ X rows → Y cards) */
+.wsq-callout {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--ink-muted);
+  position: relative;
+}
+
+.wsq-callout::after {
+  content: '';
+  display: inline-block;
+  width: 10px;
+  border-bottom: 1.5px dotted currentColor;
+  margin-left: 2px;
+  opacity: 0.6;
+}
+
+.wsq-callout-ok {
+  background: var(--kept-soft);
+  border-color: var(--kept);
+  color: var(--kept);
+}
+
+/* Terracotta outline on source DATABASE rows vs slate outline on copied QUERY RESULT rows */
+.viz-wsq-left .flow-box:first-child .linked-row.is-hot {
+  outline: 2px solid #e8714f;
+  background: rgba(232, 113, 79, 0.14);
+}
+
+.viz-wsq-left .flow-box:last-child .linked-row.is-hot {
+  outline: 2px solid var(--action);
+  background: var(--action-soft);
+}
