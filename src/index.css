@@ -2243,3 +2243,58 @@ button.syllabus-section-item.active {
   max-height: 225px !important;
   min-height: 140px !important;
 }
+
+/* Dashboard Sidebar polish (21st.dev-inspired) */
+.lesson-rail {
+  padding: 10px 12px;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.lesson-rail::-webkit-scrollbar {
+  display: none;
+}
+
+.syllabus-level-title {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 10px 10px 4px;
+  opacity: 0.65;
+}
+
+.rail-item {
+  border-radius: 6px;
+  padding: 7px 10px;
+  font-size: 13px;
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+.rail-item:hover {
+  background: rgba(128, 128, 128, 0.08);
+}
+
+.rail-item.active {
+  background: rgba(128, 128, 128, 0.14);
+  font-weight: 500;
+}
+
+.syllabus-sections {
+  position: relative;
+  margin-left: 16px;
+  padding-left: 10px;
+  border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 2px;
+  margin-bottom: 4px;
+}
+
+.section-item {
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 12.5px;
+  transition: background-color 160ms ease, color 160ms ease;
+}
