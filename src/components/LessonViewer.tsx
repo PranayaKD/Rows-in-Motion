@@ -19,6 +19,21 @@ interface LessonViewerProps {
   onToggleComplete: (exerciseId: string) => void;
 }
 
+function renderBullets(text: string) {
+  const parts = text
+    .split(/(?<=[.!?])\s+|\s*;\s*/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+  if (parts.length <= 1) return <p>{text}</p>;
+  return (
+    <ul className="lesson-bullets">
+      {parts.map((item, idx) => (
+        <li key={idx}>{item}</li>
+      ))}
+    </ul>
+  );
+}
+
 export function LessonViewer({
   lesson,
   activeSectionTitle,
@@ -117,16 +132,16 @@ export function LessonViewer({
         {activeSubtopic.definition && (
           <div className="lesson-section">
             <h3>1. Definition</h3>
-            <p>{activeSubtopic.definition}</p>
+            {renderBullets(activeSubtopic.definition)}
           </div>
         )}
         <div className="lesson-section">
           <h3>2. Concept</h3>
-          <p>{activeSubtopic.concept}</p>
+          {renderBullets(activeSubtopic.concept)}
         </div>
         <div className="lesson-section">
           <h3>3. How MySQL works</h3>
-          <p>{activeSubtopic.howItWorks}</p>
+          {renderBullets(activeSubtopic.howItWorks)}
         </div>
         <div className="lesson-section">
           <h3>4. Syntax</h3>
@@ -149,24 +164,24 @@ export function LessonViewer({
         {activeSubtopic.outputExplanation && (
           <div className="lesson-section">
             <h3>6. Output explanation</h3>
-            <p>{activeSubtopic.outputExplanation}</p>
+            {renderBullets(activeSubtopic.outputExplanation)}
           </div>
         )}
         {activeSubtopic.typesAndVariations && (
           <div className="lesson-section">
             <h3>7. Types and variations</h3>
-            <p>{activeSubtopic.typesAndVariations}</p>
+            {renderBullets(activeSubtopic.typesAndVariations)}
           </div>
         )}
         {activeSubtopic.realWorld && (
           <div className="lesson-section">
             <h3>8. Real-world applications</h3>
-            <p>{activeSubtopic.realWorld}</p>
+            {renderBullets(activeSubtopic.realWorld)}
           </div>
         )}
         <div className="lesson-section lesson-mistake">
           <h3>9. Common mistakes</h3>
-          <p>{activeSubtopic.commonMistake}</p>
+          {renderBullets(activeSubtopic.commonMistake)}
         </div>
         {activeSubtopic.interviewQa && (
           <div className="lesson-section">

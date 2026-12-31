@@ -1852,3 +1852,18 @@ button.syllabus-section-item.active {
     grid-template-columns: 1fr;
   }
 }
+
+/* Textbook-style bullet list layout inside lesson sections */
+.lesson-bullets {
+  margin: 4px 0 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.lesson-bullets li {
+  line-height: 1.5;
+  font-size: 13px;
+  color: var(--ink);
+}
