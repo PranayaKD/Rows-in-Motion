@@ -14,7 +14,7 @@ const PRACTICE_QUERIES: PracticeQuery[] = [
     category: 'Filtering & Sorting',
     difficulty: 'easy',
     prompt: 'List employees earning more than 70,000 ordered from highest to lowest.',
-    sql: 'SELECT emp_id, first_name, last_name, salary\nFROM employees\nWHERE salary > 70000\nORDER BY salary DESC\nLIMIT 10;',
+    sql: 'SELECT emp_id, emp_name, job, salary\nFROM employees\nWHERE salary > 2500\nORDER BY salary DESC\nLIMIT 10;',
   },
   {
     title: 'Distinct cities by country',
@@ -56,7 +56,7 @@ const PRACTICE_QUERIES: PracticeQuery[] = [
     category: 'Window Functions',
     difficulty: 'hard',
     prompt: 'Rank employees by salary inside each department using DENSE_RANK.',
-    sql: 'SELECT emp_id, first_name, dept_id, salary,\n       DENSE_RANK() OVER (PARTITION BY dept_id ORDER BY salary DESC) AS salary_rank\nFROM employees\nORDER BY dept_id, salary_rank;',
+    sql: 'SELECT emp_id, emp_name, dept_id, salary,\n       DENSE_RANK() OVER (PARTITION BY dept_id ORDER BY salary DESC) AS salary_rank\nFROM employees\nORDER BY dept_id, salary_rank;',
   },
   {
     title: 'Second-highest distinct salary',

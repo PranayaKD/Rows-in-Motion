@@ -501,7 +501,7 @@ export default function App() {
               runSeq={runSeq}
               onRunDemo={() => {
                 const demoSql =
-                  'SELECT emp_id, first_name, dept_id, salary\nFROM employees\nWHERE salary > 70000\nORDER BY salary DESC\nLIMIT 8;';
+                  'SELECT emp_id, emp_name, job, salary\nFROM employees\nWHERE salary > 2500\nORDER BY salary DESC\nLIMIT 8;';
                 setSql(demoSql);
                 void handleRun(demoSql);
               }}
