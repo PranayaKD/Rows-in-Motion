@@ -512,7 +512,7 @@ export default function App() {
               }}
             />
 
-            {(results.length > 0 || error) && (
+            {error && (
               <div className="result-panel">
                 <ResultGrid
                   results={results}
