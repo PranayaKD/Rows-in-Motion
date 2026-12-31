@@ -507,14 +507,16 @@ export default function App() {
               }}
             />
 
-            <div className="result-panel">
-              <ResultGrid
-                results={results}
-                activeIndex={activeResultIndex}
-                onSelectIndex={setActiveResultIndex}
-                error={error}
-              />
-            </div>
+            {(results.length > 0 || error) && (
+              <div className="result-panel">
+                <ResultGrid
+                  results={results}
+                  activeIndex={activeResultIndex}
+                  onSelectIndex={setActiveResultIndex}
+                  error={error}
+                />
+              </div>
+            )}
           </section>
 
           {navView === 'editor' && (
