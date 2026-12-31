@@ -2140,3 +2140,31 @@ button.syllabus-section-item.active {
   border-radius: 8px;
   margin-bottom: 8px;
 }
+
+/* Fixed iPhone 146.6 x 70.6 mm aspect ratio (240px x 498px) by default */
+.flow-iphone-frame {
+  width: 240px !important;
+  height: 498px !important;
+  flex-shrink: 0 !important;
+  overflow: hidden !important;
+}
+
+.flow-iphone-frame .flow-skeletons {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+  flex: 1 !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+}
+
+.flow-iphone-frame .flow-tiles {
+  flex: 1 !important;
+  min-height: 0 !important;
+  max-height: none !important;
+}
+
+.flow-iphone-frame .flow-waiting-pill {
+  white-space: nowrap !important;
+  width: 100% !important;
+}
