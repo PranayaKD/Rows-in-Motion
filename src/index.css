@@ -1830,3 +1830,25 @@ button.syllabus-section-item.active {
   border-color: var(--action);
   font-weight: 600;
 }
+
+/* Right-side docked SQL Editor panel (only visible when Editor tab is active) */
+.center-pane.with-right-editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 400px;
+  gap: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.center-pane.with-right-editor .editor-pane {
+  border-top: none;
+  border-left: 1px solid var(--border);
+  height: 100%;
+  min-height: 0;
+}
+
+@media (max-width: 960px) {
+  .center-pane.with-right-editor {
+    grid-template-columns: 1fr;
+  }
+}

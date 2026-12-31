@@ -9,6 +9,7 @@ interface QueryVisualiserProps {
   schema: DatabaseSchema | null;
   result: QueryResult | null;
   runSeq?: number;
+  onRunDemo?: () => void;
 }
 
 const STAGE_HELP: Record<LogicalStage, string> = {
@@ -47,7 +48,7 @@ function formatShort(val: unknown): string {
   return String(val);
 }
 
-export function QueryVisualiser({ sql, schema, result, runSeq = 0 }: QueryVisualiserProps) {
+export function QueryVisualiser({ sql, schema, result, runSeq = 0, onRunDemo }: QueryVisualiserProps) {
   const plan = planQueryVisualisation(sql);
   const [step, setStep] = useState(0);
   const [playing, setPlaying] = useState(false);
@@ -204,6 +205,17 @@ export function QueryVisualiser({ sql, schema, result, runSeq = 0 }: QueryVisual
         </div>
 
         <div className="viz-pill-toolbar" aria-label="Canvas playback and zoom controls">
+          {onRunDemo && !result && (
+            <button
+              type="button"
+              className="btn-primary"
+              style={{ height: 26, padding: '0 10px', fontSize: 11.5, marginRight: 4 }}
+              onClick={onRunDemo}
+            >
+              <Play size={11} />
+              <span>Run demo</span>
+            </button>
+          )}
           <button
             type="button"
             className="viz-tool-btn"

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { CheckCircle2, Eye, Play } from 'lucide-react';
 import type { LessonContent, LessonExercise } from '../lessons/types';
 import type { CommandEntry, SectionScope } from '../lessons/sectionCommands';
+import type { SubtopicContent } from '../lessons/subtopicContent';
 import { compareResultSets } from '../lessons/checkResult';
 import { mysqlEngine } from '../engine/mysqlWasmEngine';
 
@@ -9,6 +10,7 @@ interface LessonViewerProps {
   lesson: LessonContent;
   activeSectionTitle?: string | null;
   activeSectionScope?: SectionScope | null;
+  activeSubtopic?: SubtopicContent | null;
   activeCommand?: CommandEntry | null;
   onSelectCommand?: (commandId: string | null) => void;
   currentSql: string;
@@ -21,6 +23,7 @@ export function LessonViewer({
   lesson,
   activeSectionTitle,
   activeSectionScope,
+  activeSubtopic,
   activeCommand,
   onSelectCommand,
   currentSql,
@@ -99,6 +102,48 @@ export function LessonViewer({
             Back to {activeSectionScope.title}
           </button>
         )}
+      </div>
+    );
+  }
+
+  if (activeSubtopic) {
+    return (
+      <div className="lesson-doc">
+        <div className="lesson-section-pill mono">
+          {activeSubtopic.id} · {activeSubtopic.title}
+        </div>
+        <h2 className="lesson-title">{activeSubtopic.title}</h2>
+        <p className="lesson-summary">{activeSubtopic.summary}</p>
+        <div className="lesson-section">
+          <h3>Concept</h3>
+          <p>{activeSubtopic.concept}</p>
+        </div>
+        <div className="lesson-section">
+          <h3>How MySQL works</h3>
+          <p>{activeSubtopic.howItWorks}</p>
+        </div>
+        <div className="lesson-section">
+          <h3>Syntax</h3>
+          <pre className="lesson-code">{activeSubtopic.syntax}</pre>
+        </div>
+        <div className="lesson-section">
+          <div className="lesson-section-head">
+            <h3>Example</h3>
+            <button
+              type="button"
+              className="schema-insert-btn"
+              onClick={() => onLoadSql(activeSubtopic.exampleSql)}
+            >
+              <Play size={11} style={{ marginRight: 4, verticalAlign: 'middle' }} />
+              Load in editor
+            </button>
+          </div>
+          <pre className="lesson-code">{activeSubtopic.exampleSql}</pre>
+        </div>
+        <div className="lesson-section lesson-mistake">
+          <h3>Common mistake</h3>
+          <p>{activeSubtopic.commonMistake}</p>
+        </div>
       </div>
     );
   }

@@ -6,6 +6,7 @@ import {
   Code2,
   FileText,
   Layers,
+  ListChecks,
   Moon,
   PanelLeftClose,
   PanelLeftOpen,
@@ -14,6 +15,7 @@ import {
   Square,
   Sun,
   Trophy,
+  X,
 } from 'lucide-react';
 import { SqlEditor } from './components/SqlEditor';
 import { ResultGrid } from './components/ResultGrid';
@@ -21,11 +23,13 @@ import { SchemaBrowser } from './components/SchemaBrowser';
 import { QueryHistory } from './components/QueryHistory';
 import { QueryVisualiser } from './components/QueryVisualiser';
 import { CheatsheetView } from './components/CheatsheetView';
+import { PracticeQueriesView } from './components/PracticeQueriesView';
 import { SQL_SYLLABUS } from './lessons/syllabus';
 import { MODULE_LESSONS } from './lessons/moduleLessons';
 import { MODULE_LESSONS_PART2 } from './lessons/moduleLessonsPart2';
 import { MODULE_LESSONS_PART3 } from './lessons/moduleLessonsPart3';
 import { SECTION_SCOPES } from './lessons/sectionCommands';
+import { SUBTOPIC_CONTENT } from './lessons/subtopicContent';
 import { LessonViewer } from './components/LessonViewer';
 
 const ALL_LESSONS = { ...MODULE_LESSONS, ...MODULE_LESSONS_PART2, ...MODULE_LESSONS_PART3 };
@@ -37,7 +41,7 @@ import { mysqlEngine } from './engine/mysqlWasmEngine';
 
 type MobileTab = 'lesson' | 'query' | 'visual';
 type RailTab = 'chapters' | 'schema' | 'history';
-type NavView = 'learn' | 'editor' | 'cheatsheet' | 'progress';
+type NavView = 'learn' | 'editor' | 'practice' | 'cheatsheet' | 'progress';
 
 export default function App() {
   const [theme, setTheme] = useState<'light' | 'dark'>('dark');
@@ -190,12 +194,22 @@ export default function App() {
           <button
             type="button"
             className={`nav-tab ${navView === 'editor' ? 'active' : ''}`}
-            onClick={() => setNavView('editor')}
-            title="SQL Editor"
+            onClick={() => setNavView((v) => (v === 'editor' ? 'learn' : 'editor'))}
+            title="Toggle SQL Editor panel"
             aria-label="SQL Editor"
           >
             <Code2 size={15} />
             <span>Editor</span>
+          </button>
+          <button
+            type="button"
+            className={`nav-tab ${navView === 'practice' ? 'active' : ''}`}
+            onClick={() => setNavView('practice')}
+            title="Practice Queries"
+            aria-label="Practice Queries"
+          >
+            <ListChecks size={14} />
+            <span>Practice</span>
           </button>
           <button
             type="button"
@@ -270,6 +284,14 @@ export default function App() {
 
       {navView === 'cheatsheet' ? (
         <CheatsheetView />
+      ) : navView === 'practice' ? (
+        <PracticeQueriesView
+          onTryQuery={(qSql) => {
+            setSql(qSql);
+            setNavView('editor');
+            void handleRun(qSql);
+          }}
+        />
       ) : navView === 'progress' ? (
         <div className="cheatsheet-page">
           <div className="cheatsheet-header">
@@ -420,6 +442,9 @@ export default function App() {
                                 activeSectionScope={
                                   activeSectionId ? SECTION_SCOPES[activeSectionId] ?? null : null
                                 }
+                                activeSubtopic={
+                                  activeSectionId ? SUBTOPIC_CONTENT[activeSectionId] ?? null : null
+                                }
                                 activeCommand={
                                   activeSectionId && activeCommandId
                                     ? SECTION_SCOPES[activeSectionId]?.commands.find(
@@ -460,7 +485,11 @@ export default function App() {
           )}
         </aside>
 
-        <div className={`center-pane ${navView === 'learn' ? 'canvas-full' : ''}`}>
+        <div
+          className={`center-pane ${
+            navView === 'editor' ? 'with-right-editor' : 'canvas-full'
+          }`}
+        >
           <section
             className={`visual-pane ${mobileTab === 'visual' ? 'mobile-active' : ''}`}
             aria-label="Query visualiser and results"
@@ -470,6 +499,12 @@ export default function App() {
               schema={schema}
               result={results[activeResultIndex] ?? null}
               runSeq={runSeq}
+              onRunDemo={() => {
+                const demoSql =
+                  'SELECT emp_id, first_name, dept_id, salary\nFROM employees\nWHERE salary > 70000\nORDER BY salary DESC\nLIMIT 8;';
+                setSql(demoSql);
+                void handleRun(demoSql);
+              }}
             />
 
             <div className="result-panel">
@@ -503,6 +538,15 @@ export default function App() {
                 >
                   <Play size={12} style={{ marginRight: 5, verticalAlign: 'middle' }} />
                   Run (Ctrl+Enter)
+                </button>
+                <button
+                  type="button"
+                  className="icon-btn"
+                  aria-label="Close editor panel"
+                  title="Close editor"
+                  onClick={() => setNavView('learn')}
+                >
+                  <X size={14} />
                 </button>
               </div>
             </div>
