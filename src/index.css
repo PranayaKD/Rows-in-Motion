@@ -1867,3 +1867,12 @@ button.syllabus-section-item.active {
   font-size: 13px;
   color: var(--ink);
 }
+
+/* Keep CHAPTERS / SCHEMA / HISTORY tabs pinned while scrolling the sidebar */
+.rail-tabs {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--surface);
+  flex-shrink: 0;
+}
