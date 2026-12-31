@@ -108,27 +108,33 @@ export function LessonViewer({
 
   if (activeSubtopic) {
     return (
-      <div className="lesson-doc">
+      <div className="lesson-doc qt-row-reorder">
         <div className="lesson-section-pill mono">
           {activeSubtopic.id} · {activeSubtopic.title}
         </div>
         <h2 className="lesson-title">{activeSubtopic.title}</h2>
         <p className="lesson-summary">{activeSubtopic.summary}</p>
+        {activeSubtopic.definition && (
+          <div className="lesson-section">
+            <h3>1. Definition</h3>
+            <p>{activeSubtopic.definition}</p>
+          </div>
+        )}
         <div className="lesson-section">
-          <h3>Concept</h3>
+          <h3>2. Concept</h3>
           <p>{activeSubtopic.concept}</p>
         </div>
         <div className="lesson-section">
-          <h3>How MySQL works</h3>
+          <h3>3. How MySQL works</h3>
           <p>{activeSubtopic.howItWorks}</p>
         </div>
         <div className="lesson-section">
-          <h3>Syntax</h3>
+          <h3>4. Syntax</h3>
           <pre className="lesson-code">{activeSubtopic.syntax}</pre>
         </div>
         <div className="lesson-section">
           <div className="lesson-section-head">
-            <h3>Example</h3>
+            <h3>5. Example</h3>
             <button
               type="button"
               className="schema-insert-btn"
@@ -140,10 +146,45 @@ export function LessonViewer({
           </div>
           <pre className="lesson-code">{activeSubtopic.exampleSql}</pre>
         </div>
+        {activeSubtopic.outputExplanation && (
+          <div className="lesson-section">
+            <h3>6. Output explanation</h3>
+            <p>{activeSubtopic.outputExplanation}</p>
+          </div>
+        )}
+        {activeSubtopic.typesAndVariations && (
+          <div className="lesson-section">
+            <h3>7. Types and variations</h3>
+            <p>{activeSubtopic.typesAndVariations}</p>
+          </div>
+        )}
+        {activeSubtopic.realWorld && (
+          <div className="lesson-section">
+            <h3>8. Real-world applications</h3>
+            <p>{activeSubtopic.realWorld}</p>
+          </div>
+        )}
         <div className="lesson-section lesson-mistake">
-          <h3>Common mistake</h3>
+          <h3>9. Common mistakes</h3>
           <p>{activeSubtopic.commonMistake}</p>
         </div>
+        {activeSubtopic.interviewQa && (
+          <div className="lesson-section">
+            <h3>10. Interview question</h3>
+            <p>
+              <strong>Q:</strong> {activeSubtopic.interviewQa.question}
+            </p>
+            <p>
+              <strong>A:</strong> {activeSubtopic.interviewQa.answer}
+            </p>
+          </div>
+        )}
+        {activeSubtopic.practicePrompt && (
+          <div className="lesson-section">
+            <h3>Practice exercise</h3>
+            <p>{activeSubtopic.practicePrompt}</p>
+          </div>
+        )}
       </div>
     );
   }
