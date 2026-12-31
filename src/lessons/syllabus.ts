@@ -451,6 +451,7 @@ export const SQL_SYLLABUS: Level[] = [
           { id: '27.4', title: 'SQL Interview Theory' },
           { id: '27.5', title: 'Practical Interview Exercises' },
           { id: '27.6', title: 'Real-World SQL Projects' },
+          { id: '27.7', title: 'Cross-Database Comparison: Oracle vs MySQL 8.x' },
         ],
       },
     ],
