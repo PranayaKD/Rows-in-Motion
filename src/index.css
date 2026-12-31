@@ -1947,3 +1947,17 @@ button.syllabus-section-item.active {
   overflow: auto;
   flex-shrink: 0;
 }
+
+/* Override legacy stacked grid-template-rows so row 2 empty space is completely gone */
+.center-pane.with-right-editor,
+.center-pane.canvas-full {
+  grid-template-rows: minmax(0, 1fr) !important;
+  height: 100% !important;
+}
+
+.center-pane.with-right-editor .editor-pane,
+.center-pane.with-right-editor .visual-pane,
+.center-pane.canvas-full .visual-pane {
+  grid-row: 1 / -1;
+  height: 100% !important;
+}
