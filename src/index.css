@@ -1896,3 +1896,54 @@ button.syllabus-section-item.active {
   flex-shrink: 0;
   margin-top: auto;
 }
+
+/* Full-viewport height layout: Canvas + right-side Editor stretch edge-to-edge with taller tables */
+.app-shell {
+  height: 100vh;
+  overflow: hidden;
+}
+
+.workspace {
+  height: calc(100vh - 48px);
+  min-height: 0;
+  overflow: hidden;
+}
+
+.center-pane {
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.visual-pane {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.viz-strip {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.viz-pan-area {
+  flex: 1;
+  min-height: 0;
+}
+
+.flow-table-body {
+  max-height: calc(100vh - 260px);
+  min-height: 300px;
+  overflow-y: auto;
+}
+
+.result-panel {
+  max-height: 220px;
+  overflow: auto;
+  flex-shrink: 0;
+}
