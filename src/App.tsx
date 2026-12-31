@@ -456,6 +456,11 @@ export default function App() {
                                 currentSql={sql}
                                 completedIds={completedIds}
                                 onLoadSql={(nextSql) => setSql(nextSql)}
+                                onRunInCanvas={(nextSql) => {
+                                  setSql(nextSql);
+                                  setNavView('learn');
+                                  void handleRun(nextSql);
+                                }}
                                 onToggleComplete={toggleComplete}
                               />
                             )}

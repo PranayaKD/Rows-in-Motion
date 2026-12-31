@@ -16,6 +16,7 @@ interface LessonViewerProps {
   currentSql: string;
   completedIds: string[];
   onLoadSql: (sql: string) => void;
+  onRunInCanvas?: (sql: string) => void;
   onToggleComplete: (exerciseId: string) => void;
 }
 
@@ -44,6 +45,7 @@ export function LessonViewer({
   currentSql,
   completedIds,
   onLoadSql,
+  onRunInCanvas,
   onToggleComplete,
 }: LessonViewerProps) {
   const [openHints, setOpenHints] = useState<Record<string, boolean>>({});
@@ -101,14 +103,27 @@ export function LessonViewer({
         <div className="lesson-section">
           <div className="lesson-section-head">
             <h3>Example</h3>
-            <button
-              type="button"
-              className="schema-insert-btn"
-              onClick={() => onLoadSql(activeCommand.exampleSql)}
-            >
-              <Play size={11} style={{ marginRight: 4, verticalAlign: 'middle' }} />
-              Load in editor
-            </button>
+            <div style={{ display: 'flex', gap: 6 }}>
+              {onRunInCanvas && (
+                <button
+                  type="button"
+                  className="btn-primary"
+                  style={{ height: 24, padding: '0 8px', fontSize: 11 }}
+                  onClick={() => onRunInCanvas(activeCommand.exampleSql)}
+                >
+                  <Play size={10} />
+                  <span>Run in canvas</span>
+                </button>
+              )}
+              <button
+                type="button"
+                className="schema-insert-btn"
+                onClick={() => onLoadSql(activeCommand.exampleSql)}
+              >
+                <Play size={11} style={{ marginRight: 4, verticalAlign: 'middle' }} />
+                Load in editor
+              </button>
+            </div>
           </div>
           <pre className="lesson-code">{activeCommand.exampleSql}</pre>
         </div>
@@ -150,14 +165,27 @@ export function LessonViewer({
         <div className="lesson-section">
           <div className="lesson-section-head">
             <h3>5. Example</h3>
-            <button
-              type="button"
-              className="schema-insert-btn"
-              onClick={() => onLoadSql(activeSubtopic.exampleSql)}
-            >
-              <Play size={11} style={{ marginRight: 4, verticalAlign: 'middle' }} />
-              Load in editor
-            </button>
+            <div style={{ display: 'flex', gap: 6 }}>
+              {onRunInCanvas && (
+                <button
+                  type="button"
+                  className="btn-primary"
+                  style={{ height: 24, padding: '0 8px', fontSize: 11 }}
+                  onClick={() => onRunInCanvas(activeSubtopic.exampleSql)}
+                >
+                  <Play size={10} />
+                  <span>Run in canvas</span>
+                </button>
+              )}
+              <button
+                type="button"
+                className="schema-insert-btn"
+                onClick={() => onLoadSql(activeSubtopic.exampleSql)}
+              >
+                <Play size={11} style={{ marginRight: 4, verticalAlign: 'middle' }} />
+                Load in editor
+              </button>
+            </div>
           </div>
           <pre className="lesson-code">{activeSubtopic.exampleSql}</pre>
         </div>
@@ -259,14 +287,27 @@ export function LessonViewer({
       <div className="lesson-section">
         <div className="lesson-section-head">
           <h3>Example</h3>
-          <button
-            type="button"
-            className="schema-insert-btn"
-            onClick={() => onLoadSql(lesson.exampleSql)}
-          >
-            <Play size={11} style={{ marginRight: 4, verticalAlign: 'middle' }} />
-            Load in editor
-          </button>
+          <div style={{ display: 'flex', gap: 6 }}>
+            {onRunInCanvas && (
+              <button
+                type="button"
+                className="btn-primary"
+                style={{ height: 24, padding: '0 8px', fontSize: 11 }}
+                onClick={() => onRunInCanvas(lesson.exampleSql)}
+              >
+                <Play size={10} />
+                <span>Run in canvas</span>
+              </button>
+            )}
+            <button
+              type="button"
+              className="schema-insert-btn"
+              onClick={() => onLoadSql(lesson.exampleSql)}
+            >
+              <Play size={11} style={{ marginRight: 4, verticalAlign: 'middle' }} />
+              Load in editor
+            </button>
+          </div>
         </div>
         <pre className="lesson-code">{lesson.exampleSql}</pre>
       </div>
