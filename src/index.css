@@ -1876,3 +1876,23 @@ button.syllabus-section-item.active {
   background: var(--surface);
   flex-shrink: 0;
 }
+
+/* Make the right-side editor fill full height with footer pinned cleanly at the bottom */
+.center-pane.with-right-editor .editor-pane {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.center-pane.with-right-editor .editor-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+.center-pane.with-right-editor .editor-footer {
+  flex-shrink: 0;
+  margin-top: auto;
+}
