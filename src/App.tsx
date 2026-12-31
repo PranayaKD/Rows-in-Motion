@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import {
   BookOpen,
+  ChevronDown,
+  ChevronRight,
   Code2,
   FileText,
   Layers,
@@ -23,6 +25,7 @@ import { SQL_SYLLABUS } from './lessons/syllabus';
 import { MODULE_LESSONS } from './lessons/moduleLessons';
 import { MODULE_LESSONS_PART2 } from './lessons/moduleLessonsPart2';
 import { MODULE_LESSONS_PART3 } from './lessons/moduleLessonsPart3';
+import { SECTION_SCOPES } from './lessons/sectionCommands';
 import { LessonViewer } from './components/LessonViewer';
 
 const ALL_LESSONS = { ...MODULE_LESSONS, ...MODULE_LESSONS_PART2, ...MODULE_LESSONS_PART3 };
@@ -40,6 +43,7 @@ export default function App() {
   const [theme, setTheme] = useState<'light' | 'dark'>('dark');
   const [activeModuleId, setActiveModuleId] = useState<string>('m1');
   const [activeSectionId, setActiveSectionId] = useState<string | null>(null);
+  const [activeCommandId, setActiveCommandId] = useState<string | null>(null);
   const [runSeq, setRunSeq] = useState(0);
   const [mobileTab, setMobileTab] = useState<MobileTab>('visual');
   const [railTab, setRailTab] = useState<RailTab>('chapters');
@@ -341,34 +345,63 @@ export default function App() {
                           onClick={() => {
                             setActiveModuleId((curr) => (curr === mod.id ? '' : mod.id));
                             setActiveSectionId(null);
+                            setActiveCommandId(null);
                           }}
                           aria-expanded={isActive}
                         >
                           <span className="rail-index">
                             {String(mod.number).padStart(2, '0')}
                           </span>
-                          <span>{mod.title}</span>
+                          <span style={{ flex: 1, textAlign: 'left' }}>{mod.title}</span>
+                          {isActive ? <ChevronDown size={13} /> : <ChevronRight size={13} />}
                         </button>
                         {isActive && (
                           <>
                             <ul className="syllabus-sections">
                               {mod.sections.map((sec) => {
                                 const secOpen = activeSectionId === sec.id;
+                                const scope = SECTION_SCOPES[sec.id] ?? null;
                                 return (
                                   <li key={sec.id}>
                                     <button
                                       type="button"
                                       className={`syllabus-section-item ${secOpen ? 'active' : ''}`}
                                       aria-expanded={secOpen}
-                                      onClick={() =>
+                                      onClick={() => {
                                         setActiveSectionId((curr) =>
                                           curr === sec.id ? null : sec.id,
-                                        )
-                                      }
+                                        );
+                                        setActiveCommandId(null);
+                                      }}
                                     >
                                       <span className="mono syllabus-sec-id">{sec.id}</span>
-                                      <span>{sec.title}</span>
+                                      <span style={{ flex: 1, textAlign: 'left' }}>
+                                        {sec.title}
+                                      </span>
+                                      {scope &&
+                                        (secOpen ? (
+                                          <ChevronDown size={12} />
+                                        ) : (
+                                          <ChevronRight size={12} />
+                                        ))}
                                     </button>
+                                    {secOpen && scope && (
+                                      <ul className="syllabus-commands">
+                                        {scope.commands.map((cmd) => (
+                                          <li key={cmd.id}>
+                                            <button
+                                              type="button"
+                                              className={`syllabus-command-item mono ${
+                                                activeCommandId === cmd.id ? 'active' : ''
+                                              }`}
+                                              onClick={() => setActiveCommandId(cmd.id)}
+                                            >
+                                              {cmd.name}
+                                            </button>
+                                          </li>
+                                        ))}
+                                      </ul>
+                                    )}
                                   </li>
                                 );
                               })}
@@ -384,6 +417,17 @@ export default function App() {
                                       })()
                                     : null
                                 }
+                                activeSectionScope={
+                                  activeSectionId ? SECTION_SCOPES[activeSectionId] ?? null : null
+                                }
+                                activeCommand={
+                                  activeSectionId && activeCommandId
+                                    ? SECTION_SCOPES[activeSectionId]?.commands.find(
+                                        (c) => c.id === activeCommandId,
+                                      ) ?? null
+                                    : null
+                                }
+                                onSelectCommand={(cmdId) => setActiveCommandId(cmdId)}
                                 currentSql={sql}
                                 completedIds={completedIds}
                                 onLoadSql={(nextSql) => setSql(nextSql)}

@@ -1,12 +1,16 @@
 import { useState } from 'react';
 import { CheckCircle2, Eye, Play } from 'lucide-react';
 import type { LessonContent, LessonExercise } from '../lessons/types';
+import type { CommandEntry, SectionScope } from '../lessons/sectionCommands';
 import { compareResultSets } from '../lessons/checkResult';
 import { mysqlEngine } from '../engine/mysqlWasmEngine';
 
 interface LessonViewerProps {
   lesson: LessonContent;
   activeSectionTitle?: string | null;
+  activeSectionScope?: SectionScope | null;
+  activeCommand?: CommandEntry | null;
+  onSelectCommand?: (commandId: string | null) => void;
   currentSql: string;
   completedIds: string[];
   onLoadSql: (sql: string) => void;
@@ -16,6 +20,9 @@ interface LessonViewerProps {
 export function LessonViewer({
   lesson,
   activeSectionTitle,
+  activeSectionScope,
+  activeCommand,
+  onSelectCommand,
   currentSql,
   completedIds,
   onLoadSql,
@@ -56,6 +63,77 @@ export function LessonViewer({
       }));
     }
   };
+
+  if (activeCommand && activeSectionScope) {
+    return (
+      <div className="lesson-doc">
+        <div className="lesson-section-pill mono">
+          {activeSectionScope.title} / {activeCommand.name}
+        </div>
+        <h2 className="lesson-title">{activeCommand.name}</h2>
+        <p className="lesson-summary">{activeCommand.summary}</p>
+        <div className="lesson-section">
+          <h3>How it works</h3>
+          <p>{activeCommand.explanation}</p>
+        </div>
+        <div className="lesson-section">
+          <h3>Syntax</h3>
+          <pre className="lesson-code">{activeCommand.syntax}</pre>
+        </div>
+        <div className="lesson-section">
+          <div className="lesson-section-head">
+            <h3>Example</h3>
+            <button
+              type="button"
+              className="schema-insert-btn"
+              onClick={() => onLoadSql(activeCommand.exampleSql)}
+            >
+              <Play size={11} style={{ marginRight: 4, verticalAlign: 'middle' }} />
+              Load in editor
+            </button>
+          </div>
+          <pre className="lesson-code">{activeCommand.exampleSql}</pre>
+        </div>
+        {onSelectCommand && (
+          <button type="button" className="icon-btn" onClick={() => onSelectCommand(null)}>
+            Back to {activeSectionScope.title}
+          </button>
+        )}
+      </div>
+    );
+  }
+
+  if (activeSectionScope) {
+    return (
+      <div className="lesson-doc">
+        <div className="lesson-section-pill mono">Focus: {activeSectionScope.title}</div>
+        <h2 className="lesson-title">{activeSectionScope.title}</h2>
+        <p className="lesson-summary">{activeSectionScope.summary}</p>
+        <div className="lesson-section">
+          <h3>Commands in this category ({activeSectionScope.commands.length})</h3>
+          <div className="exercise-list">
+            {activeSectionScope.commands.map((cmd) => (
+              <div key={cmd.id} className="exercise-card">
+                <div className="exercise-head">
+                  <strong className="mono">{cmd.name}</strong>
+                  {onSelectCommand && (
+                    <button
+                      type="button"
+                      className="btn-primary"
+                      onClick={() => onSelectCommand(cmd.id)}
+                    >
+                      Open {cmd.name}
+                    </button>
+                  )}
+                </div>
+                <p className="exercise-prompt">{cmd.summary}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="lesson-doc">
@@ -100,7 +178,10 @@ export function LessonViewer({
       </div>
 
       <div className="lesson-section">
-        <h3>Exercises ({completedIds.filter((id) => lesson.exercises.some((e) => e.id === id)).length}/3)</h3>
+        <h3>
+          Exercises ({completedIds.filter((id) => lesson.exercises.some((e) => e.id === id)).length}
+          /3)
+        </h3>
         <div className="exercise-list">
           {lesson.exercises.map((ex) => {
             const done = completedIds.includes(ex.id);
@@ -121,11 +202,7 @@ export function LessonViewer({
                 </div>
                 <p className="exercise-prompt">{ex.prompt}</p>
                 <div className="exercise-actions">
-                  <button
-                    type="button"
-                    className="btn-primary"
-                    onClick={() => checkExercise(ex)}
-                  >
+                  <button type="button" className="btn-primary" onClick={() => checkExercise(ex)}>
                     Check answer
                   </button>
                   <button
@@ -144,9 +221,7 @@ export function LessonViewer({
                     Load solution
                   </button>
                 </div>
-                {fb && (
-                  <p className={fb.ok ? 'exercise-pass' : 'exercise-fail'}>{fb.text}</p>
-                )}
+                {fb && <p className={fb.ok ? 'exercise-pass' : 'exercise-fail'}>{fb.text}</p>}
                 {showHint && <p className="exercise-hint">{ex.hint}</p>}
               </div>
             );

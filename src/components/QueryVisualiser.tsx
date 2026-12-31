@@ -73,6 +73,23 @@ export function QueryVisualiser({ sql, schema, result, runSeq = 0 }: QueryVisual
   const displayRows = (result?.rows ?? []).slice(0, 12);
   const displayCols = (result?.columns ?? []).slice(0, 4);
 
+  const stageName = activeStage?.stage ?? null;
+  const resultRowIds = new Set(
+    (result?.rows ?? []).map((row, idx) => getRowId(row, pkCols, idx)),
+  );
+  const resultColSet = new Set(
+    (result?.columns ?? []).map((c) => c.name.toLowerCase()),
+  );
+  const hasFilterResult = result !== null && resultRowIds.size > 0 && sourceRows.length > 0;
+  const isFilterStage = stageName === 'WHERE' || stageName === 'HAVING';
+  const isPastFilter =
+    hasFilterResult &&
+    plan.stages.findIndex((s) => s.stage === 'WHERE' || s.stage === 'HAVING') !== -1 &&
+    safeStep > plan.stages.findIndex((s) => s.stage === 'WHERE' || s.stage === 'HAVING');
+  const isSelectStage = stageName === 'SELECT' || stageName === 'DISTINCT';
+  const isOrderStage = stageName === 'ORDER BY' || stageName === 'LIMIT';
+  const isScanStage = stageName === 'FROM' || stageName === 'JOIN';
+
   useEffect(() => {
     setStep(0);
     setHoveredId(null);
@@ -287,18 +304,37 @@ export function QueryVisualiser({ sql, schema, result, runSeq = 0 }: QueryVisual
                     {sourceRows.map((row, idx) => {
                       const rowId = getRowId(row, pkCols, idx);
                       const isHot = hoveredId === rowId;
+                      const isExcluded = hasFilterResult && !resultRowIds.has(rowId);
+                      const motionClass =
+                        isFilterStage && isExcluded
+                          ? 'qt-row-rejected'
+                          : isPastFilter && isExcluded
+                            ? 'qt-row-removed'
+                            : isScanStage
+                              ? 'qt-row-scanned'
+                              : '';
                       return (
                         <div
-                          key={rowId}
-                          className={`linked-row ${isHot ? 'is-hot' : ''}`}
+                          key={`${rowId}-${stageName ?? 'init'}`}
+                          className={`linked-row ${isHot ? 'is-hot' : ''} ${motionClass}`}
+                          style={isScanStage ? { animationDelay: `${idx * 25}ms` } : undefined}
                           onMouseEnter={() => setHoveredId(rowId)}
                           onMouseLeave={() => setHoveredId(null)}
                         >
-                          {sourceCols.map((col) => (
-                            <span key={col} className="linked-cell mono">
-                              {formatShort(row[col])}
-                            </span>
-                          ))}
+                          {sourceCols.map((col) => {
+                            const colDimmed =
+                              isSelectStage &&
+                              resultColSet.size > 0 &&
+                              !resultColSet.has(col.toLowerCase());
+                            return (
+                              <span
+                                key={col}
+                                className={`linked-cell mono ${colDimmed ? 'qt-col-dimmed' : ''}`}
+                              >
+                                {formatShort(row[col])}
+                              </span>
+                            );
+                          })}
                         </div>
                       );
                     })}
@@ -326,11 +362,16 @@ export function QueryVisualiser({ sql, schema, result, runSeq = 0 }: QueryVisual
                     {displayRows.map((row, idx) => {
                       const rowId = getRowId(row, pkCols, idx);
                       const isHot = hoveredId === rowId;
+                      const resMotionClass = isOrderStage
+                        ? 'qt-row-reorder'
+                        : isSelectStage
+                          ? 'qt-cell-filled'
+                          : '';
                       return (
                         <div
-                          key={rowId}
-                          className={`linked-row ${isHot ? 'is-hot' : ''}`}
-                          style={{ animationDelay: `${idx * 30}ms` }}
+                          key={`${rowId}-${stageName ?? 'res'}`}
+                          className={`linked-row ${isHot ? 'is-hot' : ''} ${resMotionClass}`}
+                          style={{ animationDelay: `${idx * 35}ms` }}
                           onMouseEnter={() => setHoveredId(rowId)}
                           onMouseLeave={() => setHoveredId(null)}
                         >
