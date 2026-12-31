@@ -453,7 +453,7 @@ export function QueryVisualiser({ sql, schema, result, runSeq = 0, onRunDemo }: 
             </div>
             <div className="flow-app-frame flow-iphone-frame">
               <div className="flow-iphone-island" aria-hidden="true" />
-              <div className="flow-app-chrome mono">app.rowsinmotion.local</div>
+              <div className="flow-app-chrome mono">team-directory.app</div>
               {showAppCards ? (
                 <div className={`flow-tiles ${hoveredId ? 'has-hover' : ''}`}>
                   {displayRows.map((row, idx) => {
