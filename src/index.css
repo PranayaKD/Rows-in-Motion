@@ -2352,30 +2352,45 @@ button.syllabus-section-item.active {
   color: var(--ink) !important;
 }
 
-/* Force all active/accent text to ink-black */
-.rail-item.active,
-.rail-item.active *,
+/* Force ink-black text on all light, cream, and lime-green surfaces */
 .nav-tab.active,
-.schema-insert-btn {
-  color: var(--ink) !important;
-}
-
-/* Round pill Play button in canvas toolbar */
-.flow-toolbar .btn-primary,
-.wsq-bar .btn-primary {
-  border-radius: 999px;
-}
-
-/* Capsule Play button & ink-black step badge text */
-.btn-primary {
-  border-radius: 999px !important;
-  color: var(--ink) !important;
-}
-
+.btn-primary,
 .wsq-pill,
 .flow-step-badge,
 .step-badge,
 .wsq-stage-pill,
-.wsq-callout {
-  color: var(--ink) !important;
+.wsq-callout,
+.wsq-callout-ok {
+  color: #0f172a !important;
+}
+
+.flow-toolbar .btn-primary,
+.wsq-bar .btn-primary,
+.btn-primary {
+  border-radius: 999px !important;
+}
+
+/* Smooth transitions and tactile micro-interactions */
+button,
+.nav-tab,
+.rail-tab,
+.section-item,
+.module-header,
+.schema-insert-btn,
+.wsq-step-btn,
+.wsq-card,
+.wsq-row {
+  transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease, box-shadow 160ms ease, transform 120ms ease;
+}
+
+button:active:not(:disabled),
+.nav-tab:active,
+.rail-tab:active,
+.wsq-step-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.btn-primary:hover:not(:disabled) {
+  filter: brightness(1.06);
+  box-shadow: 0 2px 8px rgba(116, 185, 1, 0.28);
 }
