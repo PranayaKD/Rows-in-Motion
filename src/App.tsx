@@ -532,12 +532,6 @@ export default function App() {
                 steps={activeVisual.conceptSteps}
               />
             ) : (
-            {activeVisual?.visual === 'concept' && activeVisual.conceptSteps ? (
-              <ConceptScenePlayer
-                lessonId={activeSectionId ?? ''}
-                steps={activeVisual.conceptSteps}
-              />
-            ) : (
             <QueryVisualiser
               sql={sql}
               schema={schema}
