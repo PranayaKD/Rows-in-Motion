@@ -26,6 +26,7 @@ import { CheatsheetView } from './components/CheatsheetView';
 import { PracticeQueriesView } from './components/PracticeQueriesView';
 import { SQL_SYLLABUS } from './lessons/syllabus';
 import { getVisualSpec } from './lessons/visualRegistry';
+import { ConceptScenePlayer } from './components/ConceptScenePlayer';
 import { MODULE_LESSONS } from './lessons/moduleLessons';
 import { MODULE_LESSONS_PART2 } from './lessons/moduleLessonsPart2';
 import { MODULE_LESSONS_PART3 } from './lessons/moduleLessonsPart3';
@@ -514,33 +515,10 @@ export default function App() {
             aria-label="Query visualiser and results"
           >
             {activeVisual?.visual === 'concept' && activeVisual.conceptSteps ? (
-              <div className="flow-canvas" style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 16 }}>
-                <div className="wsq-callout wsq-callout-ok" style={{ alignSelf: 'flex-start' }}>
-                  Concept Scene · {activeSectionId}
-                </div>
-                <div className="flow-card" style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 14 }}>
-                  {activeVisual.conceptSteps.map((st, idx) => (
-                    <div
-                      key={st.title}
-                      className="qt-card-arrive"
-                      style={{
-                        animationDelay: `${idx * 180}ms`,
-                        padding: '12px 14px',
-                        borderRadius: 8,
-                        border: '1px solid var(--border)',
-                        background: 'var(--surface-muted)',
-                      }}
-                    >
-                      <div style={{ fontWeight: 600, fontSize: 13, marginBottom: 4, color: 'var(--ink)' }}>
-                        {st.title}
-                      </div>
-                      <div style={{ fontSize: 13, lineHeight: 1.5, color: 'var(--ink-2)' }}>
-                        {st.detail}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
+              <ConceptScenePlayer
+                lessonId={activeSectionId ?? ''}
+                steps={activeVisual.conceptSteps}
+              />
             ) : (
             <QueryVisualiser
               sql={sql}
