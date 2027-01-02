@@ -5,7 +5,6 @@ import {
   ChevronRight,
   Code2,
   FileText,
-  Layers,
   ListChecks,
   Moon,
   PanelLeftClose,
