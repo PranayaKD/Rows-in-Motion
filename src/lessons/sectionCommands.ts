@@ -73,7 +73,7 @@ export const SECTION_SCOPES: Record<string, SectionScope> = {
         summary: 'Modifies existing row values that match a WHERE condition.',
         explanation: 'Always include a WHERE clause unless you intentionally want to update every row in the table.',
         syntax: 'UPDATE table_name\nSET col1 = new_value\nWHERE condition;',
-        exampleSql: 'SELECT emp_id, first_name, salary FROM employees LIMIT 8;',
+        exampleSql: 'SELECT emp_id, emp_name, salary FROM employees LIMIT 8;',
       },
       {
         id: 'dml-delete',
@@ -104,7 +104,7 @@ export const SECTION_SCOPES: Record<string, SectionScope> = {
         summary: 'Retrieves rows and computed columns from tables.',
         explanation: 'SELECT never modifies stored data. Pair it with WHERE, GROUP BY, HAVING, ORDER BY, and LIMIT to shape the output.',
         syntax: 'SELECT col1, col2\nFROM table_name\nWHERE condition\nORDER BY col1\nLIMIT 10;',
-        exampleSql: 'SELECT first_name, last_name, salary\nFROM employees\nWHERE salary > 70000\nORDER BY salary DESC\nLIMIT 10;',
+        exampleSql: 'SELECT emp_name, last_name, salary\nFROM employees\nWHERE salary > 70000\nORDER BY salary DESC\nLIMIT 10;',
       },
     ],
   },

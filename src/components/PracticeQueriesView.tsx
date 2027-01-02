@@ -42,14 +42,14 @@ const PRACTICE_QUERIES: PracticeQuery[] = [
     category: 'Joins',
     difficulty: 'medium',
     prompt: 'Show all customers and any matching order IDs without dropping unmatched customers.',
-    sql: 'SELECT c.customer_id, c.first_name, o.order_id, o.status\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.customer_id\nORDER BY c.customer_id\nLIMIT 15;',
+    sql: 'SELECT c.customer_id, c.emp_name, o.order_id, o.status\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.customer_id\nORDER BY c.customer_id\nLIMIT 15;',
   },
   {
     title: 'Customers without orders (anti-join)',
     category: 'Joins',
     difficulty: 'hard',
     prompt: 'Find customers who have never placed an order using NOT EXISTS.',
-    sql: 'SELECT c.customer_id, c.first_name, c.email\nFROM customers c\nWHERE NOT EXISTS (\n  SELECT 1 FROM orders o WHERE o.customer_id = c.customer_id\n);',
+    sql: 'SELECT c.customer_id, c.emp_name, c.email\nFROM customers c\nWHERE NOT EXISTS (\n  SELECT 1 FROM orders o WHERE o.customer_id = c.customer_id\n);',
   },
   {
     title: 'Salary rank per department',

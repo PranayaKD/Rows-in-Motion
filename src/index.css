@@ -2359,3 +2359,9 @@ button.syllabus-section-item.active {
 .schema-insert-btn {
   color: var(--ink) !important;
 }
+
+/* Round pill Play button in canvas toolbar */
+.flow-toolbar .btn-primary,
+.wsq-bar .btn-primary {
+  border-radius: 999px;
+}
