@@ -2351,3 +2351,11 @@ button.syllabus-section-item.active {
 .wsq-callout-ok {
   color: var(--ink) !important;
 }
+
+/* Force all active/accent text to ink-black */
+.rail-item.active,
+.rail-item.active *,
+.nav-tab.active,
+.schema-insert-btn {
+  color: var(--ink) !important;
+}
