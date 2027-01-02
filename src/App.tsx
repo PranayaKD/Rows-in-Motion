@@ -266,11 +266,6 @@ export default function App() {
             </div>
           )}
         </div>
-          <span className="brand-mark brand-logo" aria-hidden="true">
-            <Layers size={14} />
-          </span>
-          <span>{APP_CONFIG.name}</span>
-        </div>
 
         <nav className="top-nav-tabs" aria-label="Main sections">
           <button
