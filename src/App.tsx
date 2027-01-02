@@ -25,6 +25,8 @@ import { QueryVisualiser } from './components/QueryVisualiser';
 import { CheatsheetView } from './components/CheatsheetView';
 import { PracticeQueriesView } from './components/PracticeQueriesView';
 import { SQL_SYLLABUS } from './lessons/syllabus';
+import { getVisualSpec } from './lessons/visualRegistry';
+import { SUBTOPIC_CONTENT } from './lessons/subtopicContent';
 import { MODULE_LESSONS } from './lessons/moduleLessons';
 import { MODULE_LESSONS_PART2 } from './lessons/moduleLessonsPart2';
 import { MODULE_LESSONS_PART3 } from './lessons/moduleLessonsPart3';
@@ -51,6 +53,18 @@ export default function App() {
   const [runSeq, setRunSeq] = useState(0);
   const [mobileTab, setMobileTab] = useState<MobileTab>('visual');
   const [railTab, setRailTab] = useState<RailTab>('chapters');
+  const activeVisual = getVisualSpec(activeSectionId);
+
+  useEffect(() => {
+    if (status !== 'ready' || !activeSectionId || !activeVisual) return;
+    if (activeVisual.visual === 'query' || activeVisual.visual === 'change') {
+      const ex = SUBTOPIC_CONTENT[activeSectionId]?.exampleSql;
+      if (ex) {
+        setSql(ex);
+        void handleRun(ex);
+      }
+    }
+  }, [activeSectionId, status]);
   const [railOpen, setRailOpen] = useState(true);
   const [navView, setNavView] = useState<NavView>('learn');
   const [completedIds, setCompletedIds] = useState<string[]>(() => {
@@ -495,10 +509,40 @@ export default function App() {
             navView === 'editor' ? 'with-right-editor' : 'canvas-full'
           }`}
         >
+          {activeVisual?.visual !== 'none' && (
           <section
             className={`visual-pane ${mobileTab === 'visual' ? 'mobile-active' : ''}`}
             aria-label="Query visualiser and results"
           >
+            {activeVisual?.visual === 'concept' && activeVisual.conceptSteps ? (
+              <div className="flow-canvas" style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 16 }}>
+                <div className="wsq-callout wsq-callout-ok" style={{ alignSelf: 'flex-start' }}>
+                  Concept Scene · {activeSectionId}
+                </div>
+                <div className="flow-card" style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 14 }}>
+                  {activeVisual.conceptSteps.map((st, idx) => (
+                    <div
+                      key={st.title}
+                      className="qt-card-arrive"
+                      style={{
+                        animationDelay: `${idx * 180}ms`,
+                        padding: '12px 14px',
+                        borderRadius: 8,
+                        border: '1px solid var(--border)',
+                        background: 'var(--surface-muted)',
+                      }}
+                    >
+                      <div style={{ fontWeight: 600, fontSize: 13, marginBottom: 4, color: 'var(--ink)' }}>
+                        {st.title}
+                      </div>
+                      <div style={{ fontSize: 13, lineHeight: 1.5, color: 'var(--ink-2)' }}>
+                        {st.detail}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ) : (
             <QueryVisualiser
               sql={sql}
               schema={schema}
@@ -511,6 +555,7 @@ export default function App() {
                 void handleRun(demoSql);
               }}
             />
+            )}
 
             {error && (
               <div className="result-panel">
@@ -523,6 +568,7 @@ export default function App() {
               </div>
             )}
           </section>
+          )}
 
           {navView === 'editor' && (
           <section

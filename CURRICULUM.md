@@ -1,148 +1,148 @@
-# Rows in Motion — Curriculum
+# Rows in Motion — Curriculum & Visual Scene Plan
 
-Original MySQL curriculum ordered from zero to professional level. Source PDFs are used only to map topics, ordering, difficulty, and common mistakes. No text, diagrams, or problems are copied.
+Every lesson declares `visual = query | change | concept | none`.
 
----
-
-## Source PDFs Inventory
-
-| # | File | Pages | Readable (Text Layer) | Primary Dialect / Notes |
-|---|---|---|---|---|
-| 1 | `Sql Practice set .pdf` | 45 | Yes | Generic SQL ("Zero to Advance", Day-by-Day practice). References external Excel sheets. |
-| 2 | `The Complete SQL Handbook for Beginners and Practitioners.pdf` | 119 | No (scanned/image) | Needs OCR or manual review if used. |
-| 3 | `30DaySQL For Data Engineering.pdf` | 30 | No (scanned/image) | Needs OCR or manual review if used. |
-| 4 | `70 ADVANCED SQL INTERVIEW QUESTIONS.pdf` | 20 | No (scanned/image) | Needs OCR or manual review if used. |
-| 5 | `American Express DA Interview Questions.pdf` | 15 | Yes | MySQL/PostgreSQL mix (uses `LIMIT ... OFFSET ...` and generic SQL). |
-| 6 | `Best SQL Interview Prep Guide.pdf` | 68 | Yes | Generic SQL + SQL Server terms (`NVL`, clustered/non-clustered index). |
-| 7 | `Most Asked SQL Interview Questions at MAANG Companies.pdf` | 33 | No (scanned/image) | Needs OCR or manual review if used. |
-| 8 | `SQL CheatSheet.pdf` | 4 | Yes | PostgreSQL/Oracle heavy (`DATE_TRUNC`, `AGE`, `GENERATE_SERIES`, `jsonb_path_query`, `CONNECT BY PRIOR`). |
-| 9 | `sql imp question 2.pdf` | 12 | Yes | MySQL-style (`"M"` double-quoted strings, `LIMIT 1`). |
-| 10 | `SQL IMPORTANT QUESTION.pdf` | 107 | Yes | LeetCode-style database problems index + solutions (107 pages). |
-| 11 | `SQL Interview Questions.pdf` | 25 | Yes (page 1 scanned) | Conceptual Q&A (PK, FK, Unique, etc.). |
-| 12 | `SQL NOTES 3.pdf` | 48 | Yes | Theory Q&A with SQL Server bias (`#`/`##` temp tables, single-NULL `UNIQUE`, clustered index IDs). |
-| 13 | `SQL Notes.pdf` | 79 | Yes | SQL Server tutorial (Hans-Petter Halvorsen: `SSMS`, `IDENTITY`, `TOP`, `@@IDENTITY`). |
-| 14 | `SQL QUESTION 4.pdf` | 6 | Yes | Scenario-based Q&A with SQL Server syntax (`DATEADD`, `GETDATE()`, `CAST(... AS TIME)`). |
-| 15 | `SQL SOLVED IMPORTANT QUERIES .pdf` | 19 | Yes | Oracle dialect (`NUMBER(6,0)`, `VARCHAR2`, unaliased derived table in `FROM`). |
-
----
-
-## Duplicates, Errors & Non-MySQL Syntax Found
-
-### Duplicates across PDFs
-- **Basic theory Q&A overlap**: `Best SQL Interview Prep Guide.pdf`, `SQL Interview Questions.pdf`, and `SQL NOTES 3.pdf` all repeat the same beginner definitions (SQL, database, PK vs FK vs UNIQUE, DELETE/TRUNCATE/DROP, WHERE vs HAVING, joins, normalization).
-- **Classic interview problems**: Second/Nth highest salary, duplicate rows, employees earning more than their manager, and `ROW_NUMBER`/`RANK`/`DENSE_RANK` appear in at least 4 sources (`American Express DA Interview Questions.pdf`, `Best SQL Interview Prep Guide.pdf`, `SQL IMPORTANT QUESTION.pdf`, `SQL QUESTION 4.pdf`).
-
-### Non-MySQL Syntax & Errors to Correct
-| Source | Issue | MySQL 8.0 Equivalent / Correction |
-|---|---|---|
-| `SQL CheatSheet.pdf` | `DATE_TRUNC`, `AGE`, `GENERATE_SERIES`, `jsonb_path_query`, `to_tsvector`, `INTERVAL '30 days'` | Use `DATE_FORMAT`, `TIMESTAMPDIFF`, recursive CTEs, `JSON_EXTRACT`/`->>`, `MATCH ... AGAINST`, `INTERVAL 30 DAY`. |
-| `SQL CheatSheet.pdf` | `CONNECT BY PRIOR` (Oracle) and `/*+ INDEX(...) */` | Use `WITH RECURSIVE` CTEs and MySQL optimizer hints. |
-| `SQL CheatSheet.pdf` (p. 4) | Column aliased `rolling_avg` computes `SUM(amount)` instead of `AVG(amount)`. | Fix to `AVG(amount)`. |
-| `SQL Notes.pdf` | `IDENTITY`, `SELECT TOP n`, `@@IDENTITY`, `NOCOUNT ON/OFF` | Use `AUTO_INCREMENT`, `LIMIT n`, `LAST_INSERT_ID()`. |
-| `SQL NOTES 3.pdf` | Claims `UNIQUE` allows only one `NULL`; uses `#`/`##` temp tables. | In MySQL, `UNIQUE` allows multiple `NULL`s; use `CREATE TEMPORARY TABLE`. |
-| `sql imp question 2.pdf` | Double quotes for string literals (`"M"`, `"c%"`, `"NKA"`). | Use single quotes (`'M'`, `'c%'`, `'NKA'`) for `ANSI_QUOTES` compatibility. |
-| `sql imp question 2.pdf` (Q13) | `SELECT patient_id, COUNT(admission_date) ... WHERE patient_id = 579` without `GROUP BY`. | Fails under MySQL `ONLY_FULL_GROUP_BY`; add `GROUP BY patient_id`. |
-| `SQL QUESTION 4.pdf` | `DATEADD(quarter, -1, GETDATE())` (SQL Server). | Use `DATE_SUB(CURDATE(), INTERVAL 3 MONTH)`. |
-| `SQL SOLVED IMPORTANT QUERIES .pdf` | Oracle `NUMBER`, `VARCHAR2`; derived table without alias (`FROM (SELECT ...) WHERE ...`). | Use `INT`/`DECIMAL`, `VARCHAR`, and always alias derived tables (`AS t`). |
-| `Best SQL Interview Prep Guide.pdf` | References `NVL()`. | Use `IFNULL()` or `COALESCE()`. |
-
-### Unreadable Files
-- `The Complete SQL Handbook for Beginners and Practitioners.pdf` (119 pp., image-only)
-- `30DaySQL For Data Engineering.pdf` (30 pp., image-only)
-- `70 ADVANCED SQL INTERVIEW QUESTIONS.pdf` (20 pp., image-only)
-- `Most Asked SQL Interview Questions at MAANG Companies.pdf` (33 pp., image-only)
-
-### Gaps in Source Materials
-- Very little coverage of **MySQL-specific storage engines (InnoDB)**, **EXPLAIN / query execution plans**, **character sets & collations**, **strict SQL modes (`ONLY_FULL_GROUP_BY`)**, **composite index leftmost-prefix rule**, **locking/isolation levels**, and **JSON functions in MySQL 8**. These will be authored directly for the professional chapters.
-
----
-
-## Chapter Map (Chapter > Topic > Subtopic > Types)
-
-### Chapter 1: Basics & SELECT
-- **Introduction**
-  - Relational databases, tables, rows, columns (`SQL Interview Questions.pdf`, `Sql Practice set .pdf`)
-  - SQL vs MySQL, command categories: DDL, DML, DQL, DCL, TCL (`Best SQL Interview Prep Guide.pdf`)
-- **Querying Data (`SELECT`)**
-  - Projection: `SELECT *`, specific columns (`d1.sql`, `select_practise.sql`)
-  - Deduplication: `DISTINCT` (single column, multi-column combinations) (`distinct.sql`, `select_practise.sql`)
-  - Aliases: column aliases (`AS`), table aliases (`select_practise.sql`, `practise.sql`)
-  - Expressions & calculated columns: arithmetic, precedence (`expression and basic.sql`, `select_practise.sql`)
-- **Filtering & Sorting**
-  - `WHERE` comparisons, `AND`, `OR`, `NOT`, `IN`, `BETWEEN`, `LIKE` (`Sql Practice set .pdf`, `sql imp question 2.pdf`)
-  - `NULL` checks: `IS NULL`, `IS NOT NULL` (`sql imp question 2.pdf`)
-  - `ORDER BY` (`ASC`, `DESC`, multi-column), `LIMIT` and `OFFSET` (`American Express DA Interview Questions.pdf`)
-
-### Chapter 2: Data Types, DDL, DML, Constraints & Keys
-- **MySQL Data Types**
-  - Numeric (`INT`, `BIGINT`, `DECIMAL`), string (`CHAR`, `VARCHAR`, `ENUM`), date/time (`DATE`, `DATETIME`, `TIMESTAMP`) (`Best SQL Interview Prep Guide.pdf`, `employee.csv`)
-- **DDL (Schema Definition)**
-  - `CREATE TABLE`, `ALTER TABLE`, `DROP TABLE`, `TRUNCATE TABLE`, `AUTO_INCREMENT` (`Best SQL Interview Prep Guide.pdf`, `SQL Notes.pdf`)
-- **DML (Data Manipulation)**
-  - `INSERT`, `UPDATE`, `DELETE` vs `TRUNCATE` vs `DROP` (`Best SQL Interview Prep Guide.pdf`, `sql imp question 2.pdf`)
-- **Constraints & Keys**
-  - `PRIMARY KEY`, `FOREIGN KEY`, `UNIQUE`, `NOT NULL`, `DEFAULT`, `CHECK` (`SQL Interview Questions.pdf`, `sql_practise.sql`)
-  - Referential actions (`ON DELETE SET NULL`, `CASCADE`) (`sql_practise.sql`)
-
-### Chapter 3: Functions & Conditional Logic
-- **String Functions**
-  - `CONCAT`, `UPPER`, `LOWER`, `LENGTH`, `SUBSTRING`, `TRIM` (`expression and basic.sql`, `expression.sql`)
-- **Date & Numeric Functions**
-  - `CURDATE`, `DATE_SUB`, `TIMESTAMPDIFF`, `YEAR`, `ROUND` (`SQL QUESTION 4.pdf`, `Best SQL Interview Prep Guide.pdf`)
-- **NULL Handling & Conditionals**
-  - `IFNULL`, `COALESCE`, `CASE WHEN ... THEN ... ELSE ... END` (`expression and basic.sql`, `Best SQL Interview Prep Guide.pdf`)
-
-### Chapter 4: Aggregates & GROUP BY
-- **Aggregate Functions**
-  - `COUNT(*)`, `COUNT(col)`, `COUNT(DISTINCT col)`, `SUM`, `AVG`, `MIN`, `MAX`, `GROUP_CONCAT` (`expression and basic.sql`, `sql imp question 2.pdf`)
-- **Grouping & Group Filtering**
-  - `GROUP BY` (single & multi-column), `HAVING` vs `WHERE`, `ONLY_FULL_GROUP_BY` (`American Express DA Interview Questions.pdf`)
-  - Finding duplicate rows (`GROUP BY ... HAVING COUNT(*) > 1`) (`American Express DA Interview Questions.pdf`)
-
-### Chapter 5: Joins
-- **Core Joins**
-  - `INNER JOIN`, `LEFT JOIN`, `RIGHT JOIN`, `CROSS JOIN`, `FULL OUTER JOIN` emulation via `UNION` (`American Express DA Interview Questions.pdf`, `Best SQL Interview Prep Guide.pdf`)
-- **Advanced Join Patterns**
-  - Self-join (employee-manager hierarchy) (`American Express DA Interview Questions.pdf`, `sql_practise.sql`)
-  - Multi-table joins (`customers` > `orders` > `order_items` > `products`) (`tabels.sql`)
-  - Anti-join (`LEFT JOIN ... WHERE right.id IS NULL`) (`SQL QUESTION 4.pdf`)
-
-### Chapter 6: Subqueries, Set Operations & CTEs
-- **Subqueries**
-  - Scalar, row, table (derived table with alias), correlated subqueries (`Best SQL Interview Prep Guide.pdf`, `SQL SOLVED IMPORTANT QUERIES .pdf`)
-  - `IN` vs `EXISTS` (`Best SQL Interview Prep Guide.pdf`)
-- **Set Operations**
-  - `UNION` vs `UNION ALL` (column count/type rules) (`Best SQL Interview Prep Guide.pdf`)
-- **Common Table Expressions (CTEs)**
-  - Non-recursive `WITH`, chained CTEs, `WITH RECURSIVE` (`Best SQL Interview Prep Guide.pdf`, `SQL CheatSheet.pdf`)
-
-### Chapter 7: Window Functions
-- **Ranking**
-  - `ROW_NUMBER()`, `RANK()`, `DENSE_RANK()` (`American Express DA Interview Questions.pdf`, `Best SQL Interview Prep Guide.pdf`)
-- **Offset & Value Functions**
-  - `LAG()`, `LEAD()`, `FIRST_VALUE()`, `LAST_VALUE()` (`SQL IMPORTANT QUESTION.pdf`)
-- **Frames & Running Calculations**
-  - `OVER (PARTITION BY ... ORDER BY ... ROWS BETWEEN ...)`: running totals, rolling averages (`SQL QUESTION 4.pdf`, `SQL CheatSheet.pdf`)
-
-### Chapter 8: Views, Indexes, EXPLAIN, Transactions & Normalisation
-- **Views & Temporary Tables**
-  - `CREATE VIEW`, views vs tables, `CREATE TEMPORARY TABLE` vs CTE (`Best SQL Interview Prep Guide.pdf`, `SQL NOTES 3.pdf`)
-- **Indexes & Query Plans**
-  - B-tree indexes, composite leftmost-prefix rule, InnoDB clustered vs secondary index, `EXPLAIN` (`Best SQL Interview Prep Guide.pdf`, `SQL NOTES 3.pdf`, *gap filled*)
-- **Transactions & Concurrency**
-  - ACID properties, `START TRANSACTION`, `COMMIT`, `ROLLBACK`, `SAVEPOINT`, isolation levels (`Best SQL Interview Prep Guide.pdf`, *gap filled*)
-- **Normalisation**
-  - 1NF, 2NF, 3NF, denormalisation using `order_details_bad`, `employee_project_bad`, `student_courses` (`sql_practise.sql`, `Best SQL Interview Prep Guide.pdf`)
-
-### Chapter 9: Stored Procedures & Triggers
-- **Stored Routines**
-  - `CREATE PROCEDURE`, parameters (`IN`/`OUT`/`INOUT`), procedures vs functions (`Best SQL Interview Prep Guide.pdf`)
-- **Triggers & Cursors**
-  - `BEFORE`/`AFTER` `INSERT`/`UPDATE`/`DELETE` triggers, cursors overview (`Best SQL Interview Prep Guide.pdf`)
-
-### Chapter 10: Interview Problems
-- **Classic Analytical Patterns**
-  - Nth highest salary (LIMIT/OFFSET, subquery, `DENSE_RANK`) (`American Express DA Interview Questions.pdf`, `SQL IMPORTANT QUESTION.pdf`)
-  - Employees earning more than their manager (`American Express DA Interview Questions.pdf`)
-  - Deduplication with `ROW_NUMBER()` (`SQL SOLVED IMPORTANT QUERIES .pdf`)
-  - Top-N per group, gap detection, consecutive rows, rolling 7-day metrics (`SQL QUESTION 4.pdf`, `SQL IMPORTANT QUESTION.pdf`)
+- **1.1 Understanding Data** — `visual = none` — Text-only topic; hide canvas and controls.
+- **1.2 Database Fundamentals** — `visual = none` — Text-only topic; hide canvas and controls.
+- **1.3 Database Structure and Terminology** — `visual = concept` — Scripted visual scene illustrating Database Structure and Terminology.
+- **1.4 Database Operations** — `visual = concept` — Scripted visual scene illustrating Database Operations.
+- **2.1 DBMS Fundamentals** — `visual = none` — Text-only topic; hide canvas and controls.
+- **2.2 Types of DBMS** — `visual = none` — Text-only topic; hide canvas and controls.
+- **2.3 DBMS versus RDBMS** — `visual = none` — Text-only topic; hide canvas and controls.
+- **2.4 Relational Database Concepts** — `visual = concept` — Scripted visual scene illustrating Relational Database Concepts.
+- **2.5 Codd's 12 Rules** — `visual = none` — Text-only topic; hide canvas and controls.
+- **2.6 Database Architecture** — `visual = none` — Text-only topic; hide canvas and controls.
+- **3.1 SQL Fundamentals** — `visual = none` — Text-only topic; hide canvas and controls.
+- **3.2 Types of SQL Commands** — `visual = none` — Text-only topic; hide canvas and controls.
+- **3.3 SQL Standards and Database Dialects** — `visual = none` — Text-only topic; hide canvas and controls.
+- **3.4 MySQL Environment** — `visual = none` — Text-only topic; hide canvas and controls.
+- **4.1 Numeric Data Types** — `visual = concept` — Scripted visual scene illustrating Numeric Data Types.
+- **4.2 String Data Types** — `visual = concept` — Scripted visual scene illustrating String Data Types.
+- **4.3 Date and Time Data Types** — `visual = concept` — Scripted visual scene illustrating Date and Time Data Types.
+- **4.4 Other Data Types** — `visual = concept` — Scripted visual scene illustrating Other Data Types.
+- **4.5 Data Type Concepts** — `visual = concept` — Scripted visual scene illustrating Data Type Concepts.
+- **5.1 CREATE Statement** — `visual = change` — Before/after table state showing CREATE Statement on a live table.
+- **5.2 ALTER Statement** — `visual = change` — Before/after table state showing ALTER Statement on a live table.
+- **5.3 DROP Statement** — `visual = change` — Before/after table state showing DROP Statement on a live table.
+- **5.4 TRUNCATE Statement** — `visual = change` — Before/after table state showing TRUNCATE Statement on a live table.
+- **5.5 RENAME Statement** — `visual = change` — Before/after table state showing RENAME Statement on a live table.
+- **5.6 Database and Table Inspection** — `visual = concept` — Scripted visual scene illustrating Database and Table Inspection.
+- **6.1 Constraint Fundamentals** — `visual = concept` — Scripted visual scene illustrating Constraint Fundamentals.
+- **6.2 Types of Constraints** — `visual = concept` — Scripted visual scene illustrating Types of Constraints.
+- **6.3 Types of Database Keys** — `visual = concept` — Scripted visual scene illustrating Types of Database Keys.
+- **6.4 Referential Integrity** — `visual = concept` — Scripted visual scene illustrating Referential Integrity.
+- **6.5 Practical Constraint Operations** — `visual = change` — Before/after table state showing Practical Constraint Operations on a live table.
+- **7.1 INSERT Statement** — `visual = change` — Before/after table state showing INSERT Statement on a live table.
+- **7.2 UPDATE Statement** — `visual = change` — Before/after table state showing UPDATE Statement on a live table.
+- **7.3 DELETE Statement** — `visual = change` — Before/after table state showing DELETE Statement on a live table.
+- **7.4 REPLACE Statement** — `visual = change` — Before/after table state showing REPLACE Statement on a live table.
+- **7.5 LOAD DATA Statement** — `visual = change` — Before/after table state showing LOAD DATA Statement on a live table.
+- **7.6 DML Practical Concepts** — `visual = change` — Before/after table state showing DML Practical Concepts on a live table.
+- **8.1 SELECT Statement** — `visual = query` — Live SELECT execution trace on employees/departments for SELECT Statement.
+- **8.2 Aliases** — `visual = query` — Live SELECT execution trace on employees/departments for Aliases.
+- **8.3 SQL Expressions** — `visual = query` — Live SELECT execution trace on employees/departments for SQL Expressions.
+- **8.4 SQL Operators** — `visual = query` — Live SELECT execution trace on employees/departments for SQL Operators.
+- **8.5 Set Operations** — `visual = query` — Live SELECT execution trace on employees/departments for Set Operations.
+- **9.1 FROM** — `visual = query` — Live SELECT execution trace on employees/departments for FROM.
+- **9.2 WHERE** — `visual = query` — Live SELECT execution trace on employees/departments for WHERE.
+- **9.3 GROUP BY** — `visual = query` — Live SELECT execution trace on employees/departments for GROUP BY.
+- **9.4 HAVING** — `visual = query` — Live SELECT execution trace on employees/departments for HAVING.
+- **9.5 ORDER BY** — `visual = query` — Live SELECT execution trace on employees/departments for ORDER BY.
+- **9.6 LIMIT and OFFSET** — `visual = query` — Live SELECT execution trace on employees/departments for LIMIT and OFFSET.
+- **9.7 Other Clauses and Modifiers** — `visual = query` — Live SELECT execution trace on employees/departments for Other Clauses and Modifiers.
+- **9.8 Logical Query Execution Order** — `visual = concept` — Scripted visual scene illustrating Logical Query Execution Order.
+- **10.1 Function Fundamentals** — `visual = query` — Live SELECT execution trace on employees/departments for Function Fundamentals.
+- **10.2 String Functions** — `visual = query` — Live SELECT execution trace on employees/departments for String Functions.
+- **10.3 Numeric Functions** — `visual = query` — Live SELECT execution trace on employees/departments for Numeric Functions.
+- **10.4 Date and Time Functions** — `visual = query` — Live SELECT execution trace on employees/departments for Date and Time Functions.
+- **10.5 Conversion Functions** — `visual = query` — Live SELECT execution trace on employees/departments for Conversion Functions.
+- **10.6 Conditional Functions** — `visual = query` — Live SELECT execution trace on employees/departments for Conditional Functions.
+- **10.7 Information Functions** — `visual = query` — Live SELECT execution trace on employees/departments for Information Functions.
+- **10.8 JSON Functions** — `visual = query` — Live SELECT execution trace on employees/departments for JSON Functions.
+- **10.9 Other Function Families** — `visual = query` — Live SELECT execution trace on employees/departments for Other Function Families.
+- **11.1 Aggregate Function Fundamentals** — `visual = query` — Live SELECT execution trace on employees/departments for Aggregate Function Fundamentals.
+- **11.2 Basic Aggregate Functions** — `visual = query` — Live SELECT execution trace on employees/departments for Basic Aggregate Functions.
+- **11.3 Additional Aggregate Functions** — `visual = query` — Live SELECT execution trace on employees/departments for Additional Aggregate Functions.
+- **11.4 Aggregation Concepts** — `visual = query` — Live SELECT execution trace on employees/departments for Aggregation Concepts.
+- **11.5 Advanced Aggregation** — `visual = query` — Live SELECT execution trace on employees/departments for Advanced Aggregation.
+- **12.1 Subquery Fundamentals** — `visual = query` — Live SELECT execution trace on employees/departments for Subquery Fundamentals.
+- **12.2 Based on Return Type** — `visual = query` — Live SELECT execution trace on employees/departments for Based on Return Type.
+- **12.3 Based on Location** — `visual = query` — Live SELECT execution trace on employees/departments for Based on Location.
+- **12.4 Subquery Operators** — `visual = query` — Live SELECT execution trace on employees/departments for Subquery Operators.
+- **12.5 Nested Subqueries** — `visual = query` — Live SELECT execution trace on employees/departments for Nested Subqueries.
+- **12.6 Correlated Subqueries** — `visual = query` — Live SELECT execution trace on employees/departments for Correlated Subqueries.
+- **12.7 Employee and Manager Relationship Queries** — `visual = query` — Live SELECT execution trace on employees/departments for Employee and Manager Relationship Queries.
+- **12.8 Advanced Subquery Problems** — `visual = query` — Live SELECT execution trace on employees/departments for Advanced Subquery Problems.
+- **13.1 Database Relationships** — `visual = concept` — Scripted visual scene illustrating Database Relationships.
+- **13.2 JOIN Fundamentals** — `visual = concept` — Scripted visual scene illustrating JOIN Fundamentals.
+- **13.3 Types of Joins** — `visual = query` — Live SELECT execution trace on employees/departments for Types of Joins.
+- **13.4 Advanced JOIN Concepts** — `visual = query` — Live SELECT execution trace on employees/departments for Advanced JOIN Concepts.
+- **13.5 JOIN Practice** — `visual = query` — Live SELECT execution trace on employees/departments for JOIN Practice.
+- **14.1 CTE Fundamentals** — `visual = query` — Live SELECT execution trace on employees/departments for CTE Fundamentals.
+- **14.2 Types of CTEs** — `visual = query` — Live SELECT execution trace on employees/departments for Types of CTEs.
+- **14.3 Recursive CTEs** — `visual = query` — Live SELECT execution trace on employees/departments for Recursive CTEs.
+- **15.1 Fundamentals** — `visual = query` — Live SELECT execution trace on employees/departments for Fundamentals.
+- **15.2 Ranking Functions** — `visual = query` — Live SELECT execution trace on employees/departments for Ranking Functions.
+- **15.3 Value Functions** — `visual = query` — Live SELECT execution trace on employees/departments for Value Functions.
+- **15.4 Aggregate Window Functions** — `visual = query` — Live SELECT execution trace on employees/departments for Aggregate Window Functions.
+- **15.5 Advanced Window Concepts** — `visual = query` — Live SELECT execution trace on employees/departments for Advanced Window Concepts.
+- **16.1 Conditional Transformation** — `visual = query` — Live SELECT execution trace on employees/departments for Conditional Transformation.
+- **16.2 Advanced Grouping** — `visual = query` — Live SELECT execution trace on employees/departments for Advanced Grouping.
+- **16.3 Advanced Filtering** — `visual = query` — Live SELECT execution trace on employees/departments for Advanced Filtering.
+- **16.4 Advanced Query Patterns** — `visual = query` — Live SELECT execution trace on employees/departments for Advanced Query Patterns.
+- **17.1 Database Design Fundamentals** — `visual = concept` — Scripted visual scene illustrating Database Design Fundamentals.
+- **17.2 Types of Attributes** — `visual = concept` — Scripted visual scene illustrating Types of Attributes.
+- **17.3 Functional Dependencies** — `visual = concept` — Scripted visual scene illustrating Functional Dependencies.
+- **17.4 Normalization** — `visual = concept` — Scripted visual scene illustrating Normalization.
+- **17.5 Database Design Strategies** — `visual = concept` — Scripted visual scene illustrating Database Design Strategies.
+- **18.1 User Management** — `visual = none` — Text-only topic; hide canvas and controls.
+- **18.2 Privileges** — `visual = none` — Text-only topic; hide canvas and controls.
+- **18.3 Role Management** — `visual = none` — Text-only topic; hide canvas and controls.
+- **19.1 Database Security** — `visual = none` — Text-only topic; hide canvas and controls.
+- **19.2 Database Administration** — `visual = none` — Text-only topic; hide canvas and controls.
+- **19.3 Backup and Recovery** — `visual = none` — Text-only topic; hide canvas and controls.
+- **20.1 Transaction Fundamentals** — `visual = concept` — Scripted visual scene illustrating Transaction Fundamentals.
+- **20.2 TCL Commands** — `visual = concept` — Scripted visual scene illustrating TCL Commands.
+- **20.3 ACID Properties** — `visual = concept` — Scripted visual scene illustrating ACID Properties.
+- **20.4 Transaction Isolation Levels** — `visual = concept` — Scripted visual scene illustrating Transaction Isolation Levels.
+- **20.5 Concurrency Problems** — `visual = concept` — Scripted visual scene illustrating Concurrency Problems.
+- **20.6 Locking Mechanisms** — `visual = concept` — Scripted visual scene illustrating Locking Mechanisms.
+- **20.7 Advanced Transaction Internals** — `visual = concept` — Scripted visual scene illustrating Advanced Transaction Internals.
+- **20.8 Advanced Transaction Commands** — `visual = concept` — Scripted visual scene illustrating Advanced Transaction Commands.
+- **21.1 Index Fundamentals** — `visual = concept` — Scripted visual scene illustrating Index Fundamentals.
+- **21.2 Index Types** — `visual = concept` — Scripted visual scene illustrating Index Types.
+- **21.3 Index Commands and Operations** — `visual = concept` — Scripted visual scene illustrating Index Commands and Operations.
+- **21.4 Composite Index Concepts** — `visual = concept` — Scripted visual scene illustrating Composite Index Concepts.
+- **21.5 Query Optimization** — `visual = concept` — Scripted visual scene illustrating Query Optimization.
+- **21.6 Performance Tools** — `visual = concept` — Scripted visual scene illustrating Performance Tools.
+- **21.7 Performance Practice** — `visual = concept` — Scripted visual scene illustrating Performance Practice.
+- **22.1 Views** — `visual = concept` — Scripted visual scene illustrating Views.
+- **22.2 Stored Procedures** — `visual = concept` — Scripted visual scene illustrating Stored Procedures.
+- **22.3 Stored Functions** — `visual = concept` — Scripted visual scene illustrating Stored Functions.
+- **22.4 Control-Flow Statements** — `visual = concept` — Scripted visual scene illustrating Control-Flow Statements.
+- **22.5 Cursors** — `visual = concept` — Scripted visual scene illustrating Cursors.
+- **22.6 Error Handling** — `visual = concept` — Scripted visual scene illustrating Error Handling.
+- **22.7 Triggers** — `visual = concept` — Scripted visual scene illustrating Triggers.
+- **22.8 Events** — `visual = concept` — Scripted visual scene illustrating Events.
+- **23.1 JSON** — `visual = concept` — Scripted visual scene illustrating JSON.
+- **23.2 Full-Text Search** — `visual = concept` — Scripted visual scene illustrating Full-Text Search.
+- **23.3 Temporary and Derived Objects** — `visual = concept` — Scripted visual scene illustrating Temporary and Derived Objects.
+- **23.4 Partitioning** — `visual = concept` — Scripted visual scene illustrating Partitioning.
+- **23.5 Spatial SQL** — `visual = concept` — Scripted visual scene illustrating Spatial SQL.
+- **24.1 MySQL Architecture** — `visual = none` — Text-only topic; hide canvas and controls.
+- **24.2 InnoDB Internals** — `visual = none` — Text-only topic; hide canvas and controls.
+- **24.3 Storage Concepts** — `visual = none` — Text-only topic; hide canvas and controls.
+- **24.4 Query Processing** — `visual = concept` — Scripted visual scene illustrating Query Processing.
+- **25.1 Replication** — `visual = none` — Text-only topic; hide canvas and controls.
+- **25.2 High Availability** — `visual = none` — Text-only topic; hide canvas and controls.
+- **25.3 Scaling** — `visual = none` — Text-only topic; hide canvas and controls.
+- **26.1 SQL with Python** — `visual = none` — Text-only topic; hide canvas and controls.
+- **26.2 SQL with Django** — `visual = none` — Text-only topic; hide canvas and controls.
+- **26.3 SQL in Backend Applications** — `visual = none` — Text-only topic; hide canvas and controls.
+- **27.1 Beginner SQL Problems** — `visual = query` — Live SELECT execution trace on employees/departments for Beginner SQL Problems.
+- **27.2 Intermediate SQL Problems** — `visual = query` — Live SELECT execution trace on employees/departments for Intermediate SQL Problems.
+- **27.3 Advanced SQL Problems** — `visual = query` — Live SELECT execution trace on employees/departments for Advanced SQL Problems.
+- **27.4 SQL Interview Theory** — `visual = none` — Text-only topic; hide canvas and controls.
+- **27.5 Practical Interview Exercises** — `visual = concept` — Scripted visual scene illustrating Practical Interview Exercises.
+- **27.6 Real-World SQL Projects** — `visual = none` — Text-only topic; hide canvas and controls.
+- **27.7 Cross-Database Comparison: Oracle vs MySQL 8.x** — `visual = concept` — Scripted visual scene illustrating Cross-Database Comparison: Oracle vs MySQL 8.x.
