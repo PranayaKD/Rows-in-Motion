@@ -530,6 +530,7 @@ export default function App() {
                               })}
                             </ul>
                             {activeLesson && (
+                              <>
                               <LessonViewer
                                 lesson={activeLesson}
                                 activeSectionTitle={
@@ -593,6 +594,7 @@ export default function App() {
                                   Next Lesson →
                                 </button>
                               </div>
+                              </>
                             )}
                           </>
                         )}
