@@ -2336,3 +2336,18 @@ button.syllabus-section-item.active {
 .lesson-rail {
   background: var(--bg);
 }
+
+/* Wider left sidebar (380px) & ink-black text (no green text) */
+@media (min-width: 960px) {
+  .workspace:not(.rail-collapsed) {
+    grid-template-columns: 380px 1fr;
+  }
+}
+
+.rail-tab.active,
+.lesson-kicker,
+.section-item.active,
+.syllabus-level-title,
+.wsq-callout-ok {
+  color: var(--ink) !important;
+}
