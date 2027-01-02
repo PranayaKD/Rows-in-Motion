@@ -27,8 +27,6 @@ import { PracticeQueriesView } from './components/PracticeQueriesView';
 import { SQL_SYLLABUS } from './lessons/syllabus';
 import { getVisualSpec } from './lessons/visualRegistry';
 import { ConceptScenePlayer } from './components/ConceptScenePlayer';
-import { getVisualSpec } from './lessons/visualRegistry';
-import { ConceptScenePlayer } from './components/ConceptScenePlayer';
 import { MODULE_LESSONS } from './lessons/moduleLessons';
 import { MODULE_LESSONS_PART2 } from './lessons/moduleLessonsPart2';
 import { MODULE_LESSONS_PART3 } from './lessons/moduleLessonsPart3';
