@@ -368,9 +368,9 @@ export default function App() {
               onClick={() => setRailOpen(false)}
               title="Collapse sidebar"
               aria-label="Collapse sidebar"
-              style={{ flex: '0 0 auto', padding: '0 10px', fontSize: 15 }}
+              style={{ flex: '0 0 auto', padding: '0 8px', display: 'inline-flex', alignItems: 'center' }}
             >
-              «
+              <PanelLeftClose size={15} />
             </button>
           </div>
 

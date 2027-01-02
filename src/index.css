@@ -2365,3 +2365,17 @@ button.syllabus-section-item.active {
 .wsq-bar .btn-primary {
   border-radius: 999px;
 }
+
+/* Capsule Play button & ink-black step badge text */
+.btn-primary {
+  border-radius: 999px !important;
+  color: var(--ink) !important;
+}
+
+.wsq-pill,
+.flow-step-badge,
+.step-badge,
+.wsq-stage-pill,
+.wsq-callout {
+  color: var(--ink) !important;
+}
