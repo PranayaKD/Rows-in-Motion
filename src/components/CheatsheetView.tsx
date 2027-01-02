@@ -47,6 +47,20 @@ const CHEATSHEET_SECTIONS = [
 ];
 
 export function CheatsheetView() {
+  const [userEmail, setUserEmail] = useState<string>(() => localStorage.getItem('rim_user_email') || '');
+  const [emailInput, setEmailInput] = useState('');
+  const [openHints, setOpenHints] = useState<Record<number, boolean>>({});
+  const [openSolutions, setOpenSolutions] = useState<Record<number, boolean>>({});
+
+  const handleSignIn = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = emailInput.trim();
+    if (!trimmed) return;
+    localStorage.setItem('rim_user_email', trimmed);
+    setUserEmail(trimmed);
+    setEmailInput('');
+  };
+
   return (
     <div className="cheatsheet-page">
       <div className="cheatsheet-header">
@@ -65,6 +79,92 @@ export function CheatsheetView() {
                 </div>
               ))}
             </div>
+          </section>
+        ))}
+      </div>
+
+      <div className="cheatsheet-header" style={{ marginTop: 36 }}>
+        <h2>SQL Interview Practice Questions</h2>
+        <p>Practice writing the query first. Hints are open to everyone; sign in to unlock solutions.</p>
+        {!userEmail ? (
+          <form onSubmit={handleSignIn} style={{ display: 'flex', gap: 8, marginTop: 12, flexWrap: 'wrap' }}>
+            <input
+              type="email"
+              required
+              value={emailInput}
+              onChange={(e) => setEmailInput(e.target.value)}
+              placeholder="Enter email to sign in & unlock solutions..."
+              style={{
+                height: 32,
+                padding: '0 12px',
+                borderRadius: 999,
+                border: '1px solid var(--border)',
+                background: 'var(--surface)',
+                color: 'var(--ink)',
+                fontSize: 12.5,
+                minWidth: 260,
+              }}
+            />
+            <button type="submit" className="btn-primary" style={{ height: 32, padding: '0 14px', fontSize: 12 }}>
+              Sign in to unlock solutions
+            </button>
+          </form>
+        ) : (
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 8, fontSize: 12.5, color: 'var(--ink-2)' }}>
+            <span>Signed in as <strong>{userEmail}</strong> (solutions unlocked)</span>
+            <button
+              type="button"
+              className="schema-insert-btn"
+              onClick={() => {
+                localStorage.removeItem('rim_user_email');
+                setUserEmail('');
+                setOpenSolutions({});
+              }}
+            >
+              Sign out
+            </button>
+          </div>
+        )}
+      </div>
+
+      <div className="cheatsheet-grid">
+        {INTERVIEW_QUESTIONS_70.map((q) => (
+          <section key={q.id} className="cheat-card" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <div style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', color: 'var(--ink-muted)' }}>
+              Q{q.id} · {q.topic}
+            </div>
+            <div style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--ink)' }}>{q.question}</div>
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 4 }}>
+              <button
+                type="button"
+                className="schema-insert-btn"
+                onClick={() => setOpenHints((h) => ({ ...h, [q.id]: !h[q.id] }))}
+              >
+                {openHints[q.id] ? 'Hide Hint' : 'Show Hint'}
+              </button>
+              {userEmail ? (
+                <button
+                  type="button"
+                  className="btn-primary"
+                  style={{ height: 26, padding: '0 10px', fontSize: 11.5 }}
+                  onClick={() => setOpenSolutions((s) => ({ ...s, [q.id]: !s[q.id] }))}
+                >
+                  {openSolutions[q.id] ? 'Hide Solution' : 'Reveal Solution'}
+                </button>
+              ) : (
+                <span style={{ fontSize: 11.5, color: 'var(--ink-muted)', alignSelf: 'center' }}>
+                  🔒 Sign in to view solution
+                </span>
+              )}
+            </div>
+            {openHints[q.id] && (
+              <div style={{ fontSize: 12.5, padding: '8px 10px', borderRadius: 6, background: 'var(--surface-muted)', color: 'var(--ink-2)' }}>
+                <strong>Hint:</strong> {q.hint}
+              </div>
+            )}
+            {userEmail && openSolutions[q.id] && (
+              <pre className="lesson-code" style={{ margin: 0 }}>{q.solution}</pre>
+            )}
           </section>
         ))}
       </div>
