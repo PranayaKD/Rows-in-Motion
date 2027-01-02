@@ -25,7 +25,6 @@ const CheatsheetView = lazy(() => import('./components/CheatsheetView').then((m)
 const PracticeQueriesView = lazy(() => import('./components/PracticeQueriesView').then((m) => ({ default: m.PracticeQueriesView })));
 import { SQL_SYLLABUS } from './lessons/syllabus';
 import { getVisualSpec } from './lessons/visualRegistry';
-import { ConceptScenePlayer } from './components/ConceptScenePlayer';
 import { smartSearchLessons } from './lessons/smartSearch';
 import { MODULE_LESSONS } from './lessons/moduleLessons';
 import { MODULE_LESSONS_PART2 } from './lessons/moduleLessonsPart2';
@@ -635,17 +634,10 @@ export default function App() {
             navView === 'editor' ? 'with-right-editor' : 'canvas-full'
           }`}
         >
-          {activeVisual?.visual !== 'none' && (
           <section
             className={`visual-pane ${mobileTab === 'visual' ? 'mobile-active' : ''}`}
             aria-label="Query visualiser and results"
           >
-            {activeVisual?.visual === 'concept' && activeVisual.conceptSteps ? (
-              <ConceptScenePlayer
-                lessonId={activeSectionId ?? ''}
-                steps={activeVisual.conceptSteps}
-              />
-            ) : (
             <QueryVisualiser
               sql={sql}
               schema={schema}
@@ -658,7 +650,6 @@ export default function App() {
                 void handleRun(demoSql);
               }}
             />
-            )}
 
             {error && (
               <div className="result-panel">
@@ -671,8 +662,6 @@ export default function App() {
               </div>
             )}
           </section>
-          )}
-
           {navView === 'editor' && (
           <section
             className={`editor-pane ${mobileTab === 'query' ? 'mobile-active' : ''}`}
