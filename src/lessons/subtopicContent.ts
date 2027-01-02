@@ -297,7 +297,7 @@ export const SUBTOPIC_CONTENT: Record<string, SubtopicContent> = {
     concept: 'DELETE removes rows one by one, checks foreign-key rules, fires row-level delete triggers, and can be rolled back inside an InnoDB transaction. Deleting without WHERE empties every row in the table, which is usually slower than TRUNCATE.',
     howItWorks: 'InnoDB marks matching rows as deleted, records undo log entries so the transaction can roll back before COMMIT, and enforces ON DELETE RESTRICT / CASCADE / SET NULL on any child tables referencing those rows.',
     syntax: 'DELETE FROM table_name\nWHERE condition;',
-    exampleSql: 'SELECT emp_id, emp_name, job, salary, dept_id FROM employees ORDER BY emp_id LIMIT 8;'cancelled\'\nLIMIT 10;',
+    exampleSql: 'SELECT emp_id, emp_name, job, salary, dept_id FROM employees ORDER BY emp_id LIMIT 8;',
     outputExplanation: 'Previews cancelled orders that would be targeted by a matching DELETE FROM orders WHERE status = \'cancelled\'.',
     typesAndVariations: 'DELETE with WHERE (selective), DELETE with JOIN (multi-table delete), DELETE with subquery, TRUNCATE TABLE (fast DDL full clear, resets AUTO_INCREMENT), and DROP TABLE (removes data and table definition).',
     realWorld: 'Applications use DELETE for removing expired sessions or draft carts. For important business records like orders or invoices, teams often prefer soft deletes (setting a deleted_at timestamp or status) to keep audit history.',
