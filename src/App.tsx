@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, lazy, Suspense } from 'react';
 import {
   BookOpen,
   ChevronDown,
@@ -21,8 +21,8 @@ import { ResultGrid } from './components/ResultGrid';
 import { SchemaBrowser } from './components/SchemaBrowser';
 import { QueryHistory } from './components/QueryHistory';
 import { QueryVisualiser } from './components/QueryVisualiser';
-import { CheatsheetView } from './components/CheatsheetView';
-import { PracticeQueriesView } from './components/PracticeQueriesView';
+const CheatsheetView = lazy(() => import('./components/CheatsheetView').then((m) => ({ default: m.CheatsheetView })));
+const PracticeQueriesView = lazy(() => import('./components/PracticeQueriesView').then((m) => ({ default: m.PracticeQueriesView })));
 import { SQL_SYLLABUS } from './lessons/syllabus';
 import { getVisualSpec } from './lessons/visualRegistry';
 import { ConceptScenePlayer } from './components/ConceptScenePlayer';
@@ -374,9 +374,12 @@ export default function App() {
       </nav>
 
       {navView === 'cheatsheet' ? (
-        <CheatsheetView />
+        <Suspense fallback={<div style={{ padding: 24 }}>Loading cheatsheet...</div>}>
+          <CheatsheetView />
+        </Suspense>
       ) : navView === 'practice' ? (
-        <PracticeQueriesView
+        <Suspense fallback={<div style={{ padding: 24 }}>Loading practice...</div>}>
+          <PracticeQueriesView
           onTryQuery={(qSql) => {
             setSql(qSql);
             setNavView('editor');
