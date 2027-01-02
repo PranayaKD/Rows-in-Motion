@@ -2331,3 +2331,8 @@ button.syllabus-section-item.active {
   color: #0F172A;
   font-weight: 600;
 }
+
+/* Chapters sidebar uses --bg (#FDFBD4 cream in light mode) */
+.lesson-rail {
+  background: var(--bg);
+}

@@ -239,7 +239,7 @@ export function QueryVisualiser({ sql, schema, result, runSeq = 0, onRunDemo }: 
               onClick={onRunDemo}
             >
               <Play size={11} />
-              <span>Run demo</span>
+              <span>Play</span>
             </button>
           )}
           <button
