@@ -1,7 +1,7 @@
 :root {
   --bg: #FDFBD4;
   --surface: #ffffff;
-  --surface-muted: #F5F3D6;
+  --surface-muted: #EEF1FF;
   --surface-3: #D3D3FF;
   --ink: #0F172A;
   --ink-2: #1E293B;
@@ -9,8 +9,8 @@
   --faint: #475569;
   --border: #D9D6B0;
   --border-strong: #B8B48A;
-  --action: #2d5096;
-  --action-hover: #203d7b;
+  --action: #84CC16;
+  --action-hover: #65A30D;
   --action-soft: #CCCCFF;
   --kept: #166534;
   --kept-soft: #ADEBB3;
@@ -2316,4 +2316,16 @@ button.syllabus-section-item.active {
   display: inline-flex;
   align-items: center;
   gap: 4px;
+}
+
+/* Light mode canvas cream & lime-green primary button contrast */
+:root .flow-canvas,
+:root .visualiser-canvas,
+:root .canvas-pane {
+  background: #FDFBD4;
+}
+
+:root .btn-primary {
+  color: #0F172A;
+  font-weight: 600;
 }
