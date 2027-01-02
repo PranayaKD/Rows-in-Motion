@@ -86,32 +86,33 @@ export const ConceptScenePlayer: React.FC<ConceptScenePlayerProps> = ({ lessonId
         </div>
       </div>
 
-      <div className="flow-card" style={{ padding: 18, display: 'flex', flexDirection: 'column', gap: 12 }}>
-        <div style={{ fontWeight: 700, fontSize: 15, color: 'var(--ink)' }}>{current.title}</div>
-        <div style={{ fontSize: 13.5, lineHeight: 1.55, color: 'var(--ink-2)' }}>{current.detail}</div>
+      <div className="flow-card" style={{ padding: 18, display: 'flex', flexDirection: 'column', gap: 12, background: '#ffffff', border: '1px solid #dce4ee', borderRadius: 10 }}>
+        <div style={{ fontWeight: 700, fontSize: 15, color: '#111827' }}>{current.title}</div>
+        <div style={{ fontSize: 13.5, lineHeight: 1.55, color: '#1f2937' }}>{current.detail}</div>
 
         <div
           style={{
             marginTop: 6,
             borderRadius: 8,
-            border: current.highlight === 'table' ? '2px solid var(--action)' : '1px solid var(--border)',
+            border: current.highlight === 'table' ? '2px solid #2d5096' : '1px solid #dce4ee',
             overflow: 'hidden',
-            background: 'var(--surface)',
+            background: '#ffffff',
+            color: '#111827',
             transition: 'border-color 200ms ease',
           }}
         >
-          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12 }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12, color: '#111827' }}>
             <thead>
               <tr
                 style={{
-                  background: current.highlight === 'columns' ? 'var(--action-soft)' : 'var(--surface-muted)',
+                  background: current.highlight === 'columns' ? '#dbeafe' : '#f1f5f9',
                   transition: 'background-color 200ms ease',
                 }}
               >
-                <th style={{ padding: '7px 10px', textAlign: 'left', borderBottom: '1px solid var(--border)' }}>emp_id</th>
-                <th style={{ padding: '7px 10px', textAlign: 'left', borderBottom: '1px solid var(--border)' }}>emp_name</th>
-                <th style={{ padding: '7px 10px', textAlign: 'left', borderBottom: '1px solid var(--border)' }}>job</th>
-                <th style={{ padding: '7px 10px', textAlign: 'right', borderBottom: '1px solid var(--border)' }}>salary</th>
+                <th style={{ padding: '7px 10px', textAlign: 'left', borderBottom: '1px solid #dce4ee', color: '#111827' }}>emp_id</th>
+                <th style={{ padding: '7px 10px', textAlign: 'left', borderBottom: '1px solid #dce4ee', color: '#111827' }}>emp_name</th>
+                <th style={{ padding: '7px 10px', textAlign: 'left', borderBottom: '1px solid #dce4ee', color: '#111827' }}>job</th>
+                <th style={{ padding: '7px 10px', textAlign: 'right', borderBottom: '1px solid #dce4ee', color: '#111827' }}>salary</th>
               </tr>
             </thead>
             <tbody>
@@ -123,23 +124,23 @@ export const ConceptScenePlayer: React.FC<ConceptScenePlayerProps> = ({ lessonId
                 <tr
                   key={id}
                   style={{
-                    background: current.highlight === 'rows' && rIdx === 1 ? 'var(--kept-soft)' : 'transparent',
+                    background: current.highlight === 'rows' && rIdx === 1 ? '#dcfce7' : 'transparent',
                     transition: 'background-color 200ms ease',
                   }}
                 >
-                  <td style={{ padding: '6px 10px', borderBottom: '1px solid var(--border)' }}>{id}</td>
+                  <td style={{ padding: '6px 10px', borderBottom: '1px solid #dce4ee' }}>{id}</td>
                   <td
                     style={{
                       padding: '6px 10px',
-                      borderBottom: '1px solid var(--border)',
-                      background: current.highlight === 'cell' && rIdx === 0 ? 'var(--group-soft)' : 'transparent',
+                      borderBottom: '1px solid #dce4ee',
+                      background: current.highlight === 'cell' && rIdx === 0 ? '#e0e7ff' : 'transparent',
                       fontWeight: current.highlight === 'cell' && rIdx === 0 ? 700 : 400,
                     }}
                   >
                     {name}
                   </td>
-                  <td style={{ padding: '6px 10px', borderBottom: '1px solid var(--border)' }}>{job}</td>
-                  <td style={{ padding: '6px 10px', textAlign: 'right', borderBottom: '1px solid var(--border)' }}>{sal}</td>
+                  <td style={{ padding: '6px 10px', borderBottom: '1px solid #dce4ee' }}>{job}</td>
+                  <td style={{ padding: '6px 10px', textAlign: 'right', borderBottom: '1px solid #dce4ee' }}>{sal}</td>
                 </tr>
               ))}
             </tbody>
