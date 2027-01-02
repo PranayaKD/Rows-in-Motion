@@ -56,6 +56,13 @@ export default function App() {
   const [searchQuery, setSearchQuery] = useState('');
   const searchHits = smartSearchLessons(searchQuery);
   const activeVisual = getVisualSpec(activeSectionId);
+
+  const flatSections = SQL_SYLLABUS.flatMap((st) =>
+    st.modules.flatMap((m) => m.sections.map((s) => ({ moduleId: m.id, id: s.id, title: s.title }))),
+  );
+  const currentFlatIdx = activeSectionId ? flatSections.findIndex((s) => s.id === activeSectionId) : -1;
+  const prevSection = currentFlatIdx > 0 ? flatSections[currentFlatIdx - 1] : null;
+  const nextSection = currentFlatIdx >= 0 && currentFlatIdx < flatSections.length - 1 ? flatSections[currentFlatIdx + 1] : null;
   const [railOpen, setRailOpen] = useState(true);
   const [navView, setNavView] = useState<NavView>('learn');
   const [completedIds, setCompletedIds] = useState<string[]>(() => {
