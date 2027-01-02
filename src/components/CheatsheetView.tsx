@@ -1,3 +1,6 @@
+import { useState } from 'react';
+import { INTERVIEW_QUESTIONS_70 } from '../lessons/interviewQuestions70';
+
 const CHEATSHEET_SECTIONS = [
   {
     title: 'Querying & Logical Order',
