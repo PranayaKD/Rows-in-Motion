@@ -27,6 +27,7 @@ import { PracticeQueriesView } from './components/PracticeQueriesView';
 import { SQL_SYLLABUS } from './lessons/syllabus';
 import { getVisualSpec } from './lessons/visualRegistry';
 import { ConceptScenePlayer } from './components/ConceptScenePlayer';
+import { smartSearchLessons } from './lessons/smartSearch';
 import { MODULE_LESSONS } from './lessons/moduleLessons';
 import { MODULE_LESSONS_PART2 } from './lessons/moduleLessonsPart2';
 import { MODULE_LESSONS_PART3 } from './lessons/moduleLessonsPart3';
@@ -53,6 +54,8 @@ export default function App() {
   const [runSeq, setRunSeq] = useState(0);
   const [mobileTab, setMobileTab] = useState<MobileTab>('visual');
   const [railTab, setRailTab] = useState<RailTab>('chapters');
+  const [searchQuery, setSearchQuery] = useState('');
+  const searchHits = smartSearchLessons(searchQuery);
   const activeVisual = getVisualSpec(activeSectionId);
   const [railOpen, setRailOpen] = useState(true);
   const [navView, setNavView] = useState<NavView>('learn');
@@ -181,15 +184,88 @@ export default function App() {
     <div className="app-shell">
       <header className="topbar">
         <div className="brand" title={APP_CONFIG.tagline}>
-          <button
-            type="button"
-            className="sidebar-toggle-btn"
-            onClick={() => setRailOpen((o) => !o)}
-            aria-label={railOpen ? 'Collapse sidebar' : 'Expand sidebar'}
-            title={railOpen ? 'Collapse sidebar' : 'Expand sidebar'}
-          >
-            {railOpen ? <PanelLeftClose size={15} /> : <PanelLeftOpen size={15} />}
-          </button>
+          {!railOpen && (
+            <button
+              type="button"
+              className="sidebar-toggle-btn"
+              onClick={() => setRailOpen(true)}
+              aria-label="Expand sidebar"
+              title="Expand sidebar"
+            >
+              <PanelLeftOpen size={15} />
+            </button>
+          )}
+          <span className="brand-mark">{APP_CONFIG.shortMark}</span>
+          <span className="brand-name">{APP_CONFIG.name}</span>
+        </div>
+
+        <div style={{ position: 'relative', flex: '0 1 260px', marginLeft: 12 }}>
+          <input
+            type="search"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search topics (e.g. join, having, index)..."
+            aria-label="Search SQL topics"
+            style={{
+              width: '100%',
+              height: 30,
+              padding: '0 10px',
+              borderRadius: 999,
+              border: '1px solid var(--border)',
+              background: 'var(--surface)',
+              color: 'var(--ink)',
+              fontSize: 12,
+              outline: 'none',
+            }}
+          />
+          {searchHits.length > 0 && (
+            <div
+              style={{
+                position: 'absolute',
+                top: 34,
+                left: 0,
+                right: 0,
+                background: 'var(--surface)',
+                border: '1px solid var(--border)',
+                borderRadius: 8,
+                boxShadow: '0 8px 24px rgba(0,0,0,0.14)',
+                zIndex: 100,
+                maxHeight: 280,
+                overflowY: 'auto',
+              }}
+            >
+              {searchHits.map((hit) => (
+                <button
+                  key={hit.id}
+                  type="button"
+                  onClick={() => {
+                    setNavView('learn');
+                    setRailTab('chapters');
+                    setActiveModuleId(hit.moduleId);
+                    setActiveSectionId(hit.id);
+                    setActiveCommandId(null);
+                    setSearchQuery('');
+                  }}
+                  style={{
+                    display: 'block',
+                    width: '100%',
+                    textAlign: 'left',
+                    padding: '8px 10px',
+                    border: 'none',
+                    borderBottom: '1px solid var(--border)',
+                    background: 'transparent',
+                    color: 'var(--ink)',
+                    cursor: 'pointer',
+                    fontSize: 12,
+                  }}
+                >
+                  <div style={{ fontWeight: 600 }}>{hit.id} · {hit.title}</div>
+                  <div style={{ fontSize: 11, color: 'var(--ink-muted)' }}>{hit.moduleTitle}</div>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
           <span className="brand-mark brand-logo" aria-hidden="true">
             <Layers size={14} />
           </span>
@@ -501,7 +577,11 @@ export default function App() {
           {railTab === 'schema' && (
             <SchemaBrowser
               schema={schema}
-              onInsertTable={(tableName) => setSql(`SELECT *\nFROM ${tableName}\nLIMIT 10;`)}
+              onInsertTable={(tableName) => {
+                const q = `SELECT *\nFROM ${tableName}\nLIMIT 30;`;
+                setSql(q);
+                void handleRun(q);
+              }}
             />
           )}
 
