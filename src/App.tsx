@@ -26,7 +26,6 @@ import { CheatsheetView } from './components/CheatsheetView';
 import { PracticeQueriesView } from './components/PracticeQueriesView';
 import { SQL_SYLLABUS } from './lessons/syllabus';
 import { getVisualSpec } from './lessons/visualRegistry';
-import { SUBTOPIC_CONTENT } from './lessons/subtopicContent';
 import { MODULE_LESSONS } from './lessons/moduleLessons';
 import { MODULE_LESSONS_PART2 } from './lessons/moduleLessonsPart2';
 import { MODULE_LESSONS_PART3 } from './lessons/moduleLessonsPart3';
@@ -54,17 +53,6 @@ export default function App() {
   const [mobileTab, setMobileTab] = useState<MobileTab>('visual');
   const [railTab, setRailTab] = useState<RailTab>('chapters');
   const activeVisual = getVisualSpec(activeSectionId);
-
-  useEffect(() => {
-    if (status !== 'ready' || !activeSectionId || !activeVisual) return;
-    if (activeVisual.visual === 'query' || activeVisual.visual === 'change') {
-      const ex = SUBTOPIC_CONTENT[activeSectionId]?.exampleSql;
-      if (ex) {
-        setSql(ex);
-        void handleRun(ex);
-      }
-    }
-  }, [activeSectionId, status]);
   const [railOpen, setRailOpen] = useState(true);
   const [navView, setNavView] = useState<NavView>('learn');
   const [completedIds, setCompletedIds] = useState<string[]>(() => {
@@ -136,6 +124,17 @@ export default function App() {
       cancelled = true;
     };
   }, [setError, setSchema, setStatus]);
+
+  useEffect(() => {
+    if (status !== 'ready' || !activeSectionId || !activeVisual) return;
+    if (activeVisual.visual === 'query' || activeVisual.visual === 'change') {
+      const ex = SUBTOPIC_CONTENT[activeSectionId]?.exampleSql;
+      if (ex) {
+        setSql(ex);
+        void handleRun(ex);
+      }
+    }
+  }, [activeSectionId, status]);
 
   const handleRun = async (queryText: string) => {
     const statements = splitSqlStatements(queryText);
