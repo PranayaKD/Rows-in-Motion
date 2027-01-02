@@ -564,6 +564,35 @@ export default function App() {
                                 }}
                                 onToggleComplete={toggleComplete}
                               />
+                              <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, padding: '10px 0 4px' }}>
+                                <button
+                                  type="button"
+                                  className="schema-insert-btn"
+                                  disabled={!prevSection}
+                                  onClick={() => {
+                                    if (!prevSection) return;
+                                    setActiveModuleId(prevSection.moduleId);
+                                    setActiveSectionId(prevSection.id);
+                                    setActiveCommandId(null);
+                                  }}
+                                >
+                                  ← Prev Lesson
+                                </button>
+                                <button
+                                  type="button"
+                                  className="btn-primary"
+                                  style={{ height: 28, padding: '0 12px', fontSize: 12 }}
+                                  disabled={!nextSection}
+                                  onClick={() => {
+                                    if (!nextSection) return;
+                                    setActiveModuleId(nextSection.moduleId);
+                                    setActiveSectionId(nextSection.id);
+                                    setActiveCommandId(null);
+                                  }}
+                                >
+                                  Next Lesson →
+                                </button>
+                              </div>
                             )}
                           </>
                         )}
