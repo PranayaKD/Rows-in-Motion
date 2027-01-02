@@ -201,7 +201,7 @@ export default function App() {
               <PanelLeftOpen size={15} />
             </button>
           )}
-          <span className="brand-mark">{APP_CONFIG.shortMark}</span>
+          <img src="/favicon.svg" alt="" width={24} height={24} style={{ borderRadius: 6, flexShrink: 0 }} />
           <span className="brand-name">{APP_CONFIG.name}</span>
         </div>
 
