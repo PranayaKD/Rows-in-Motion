@@ -386,6 +386,7 @@ export default function App() {
             void handleRun(qSql);
           }}
         />
+        </Suspense>
       ) : navView === 'progress' ? (
         <div className="cheatsheet-page">
           <div className="cheatsheet-header">
